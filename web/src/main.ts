@@ -7,6 +7,7 @@ import { Globe, type View } from "./globe";
 import { drawCard } from "./card";
 import { anomalyAt, ending, facts, isPlace, pastSeries, place, PLACES, sentence, weekAround, type Normals, type PlaceId } from "./places";
 import { longDate, nextDay, Timeline } from "./timeline";
+import { startForecast, type Forecast } from "./forecast";
 import { startRain } from "./rain";
 import { startStory } from "./story";
 import { inYear, signed, startTrend, type Events, type Outlook } from "./trend";
@@ -182,6 +183,8 @@ async function start() {
       tell();
     },
   ).catch(() => ($("#tendencia-error").hidden = false));
+  void loadJson<Forecast>(`${DATA}forecast.json`).then((f) => startForecast($("#pronostico"), f, index.demo))
+    .catch(() => ($("#pronostico-error").hidden = false));
   // La hoja de lluvia pesa medio mega: se pide solo cuando la persona se acerca a esa parte.
   const seen = new IntersectionObserver(([e]) => {
     if (!e.isIntersecting) return;

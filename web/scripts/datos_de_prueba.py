@@ -47,3 +47,10 @@ from marcaliente import rain
 y, x = np.mgrid[0:rain.HEIGHT, 0:rain.WIDTH]
 mm = np.stack([30 * np.exp(-((x - 10 - 1.4 * h) ** 2 + (y - 60 - .3 * h) ** 2) / 160) for h in range(rain.HOURS)])
 rain.write(root, np.datetime64("2026-12-18T05") + np.arange(rain.HOURS), mm, datetime.now(timezone.utc))
+
+# Pronóstico inventado.
+from marcaliente import forecast
+real = {f"2026-{m:02d}": m * .4 for m in range(1, 12)}
+antes = {f"2026-{m:02d}": [round(m * .4 + k * .2 - .1 * k * k / 2, 2) for k in range(9)] for m in range(1, 13)}
+esc = {f"m{i}": np.array(antes["2026-12"]) + rng.normal(0, .5, (20, 9)) for i in range(3)}
+(root / "forecast.json").write_text(json.dumps(forecast.build(antes, esc, real, {"2026-12": 4.9}, "2026-12-21", datetime.now(timezone.utc))))

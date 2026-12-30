@@ -42,4 +42,5 @@ El océano es el protagonista. Mar Caliente no es un portal de dengue. Tres cosa
 
 - «Del mar a tu casa» (`web/src/scene.ts`, `story.ts`): esquema de cinco pasos, con El Niño y en un año normal. Solo la franja de color del mar usa el dato del día.
 - «Así se movió la lluvia» (`web/src/rain.ts`, `pipeline/marcaliente/rain.py`): 72 horas de IMERG tardía. La muestra real está en `fuentes/muestra/`.
-- Antes de publicar falta: actualización diaria de la lluvia, contraste con estaciones, prueba en un celular real y aprobación del texto de salud.
+- «¿Qué viene y cuánto creerle?» (`web/src/forecast.ts`, `pipeline/marcaliente/forecast.py`): pronóstico NMME y su historial.
+- Antes de publicar falta: actualización diaria de la lluvia y mensual del pronóstico, contraste con estaciones, prueba en un celular real y aprobación del texto de salud.

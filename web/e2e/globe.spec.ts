@@ -157,3 +157,23 @@ test("sin mapa de lluvia, el resto sigue y se enlaza al Senamhi", async ({ page 
   await expect(page.locator("#lluvia")).toBeHidden();
   await expect(page.locator("#tendencia")).toBeVisible();
 });
+
+test("qué viene: se puede ver qué decían antes y cuánto fallaron", async ({ page }) => {
+  await page.goto("/?quieto");
+  const s = page.locator("#pronostico");
+  await expect(s.locator(".mes")).toHaveText("Pronóstico de diciembre");
+  await expect(s.locator(".clave-banda")).toBeVisible();
+  await expect(s.locator(".aciertos dd")).toHaveCount(2);
+  await s.locator("input").evaluate((el: HTMLInputElement) => { el.value = "6"; el.dispatchEvent(new Event("input")); });
+  await expect(s.locator(".repaso")).toContainText(/^En julio esperaban .* para diciembre\. Hasta el 21 va en/);
+  await expect(s.locator(".clave-banda")).toBeHidden();
+  await expect(s).toContainText("El pronóstico oficial para el Perú es el del Enfen");
+  expect(await noOverflow(page)).toBe(true);
+});
+
+test("sin pronóstico se enlaza al Enfen", async ({ page }) => {
+  await page.route("**/forecast.json", (r) => r.abort());
+  await page.goto("/?quieto");
+  await expect(page.locator("#pronostico-error")).toBeVisible({ timeout: 8000 });
+  await expect(page.locator("#pronostico")).toBeHidden();
+});

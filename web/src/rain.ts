@@ -116,8 +116,8 @@ export async function startRain(root: HTMLElement, still: boolean) {
   $(".retraso").textContent = lag > 48
     ? `Atención: esta lluvia es de hace ${Math.round(lag / 24)} días. Aún no llegan datos más recientes.`
     : `El último dato terminó hace ${lag} horas. No es la lluvia de este momento ni un pronóstico.`;
-  root.hidden = false;
   await document.fonts.load('800 38px "Archivo Variable"').catch(() => {});
-  draw();
+  draw(); // se muestra ya dibujado
+  root.hidden = false;
   return (next: PlaceId) => { id = next; draw(); };
 }
