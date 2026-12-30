@@ -4,7 +4,7 @@ import re
 import threading
 import time
 from dataclasses import dataclass
-from datetime import date, timedelta
+from datetime import date
 from typing import Literal
 from xml.etree import ElementTree
 
@@ -80,14 +80,12 @@ def missing_from_copy(have: list[Remote], start: date) -> list[Remote]:
     """Días que ERDDAP ya tiene y la copia pública todavía no."""
     known, extra = {(r.date, r.stage) for r in have}, []
     for stage, dataset in DATASETS.items():
+        url = f"{ERDDAP}{dataset}.csv?time%5B({start}T12:00:00Z):(last)%5D"
         try:
-            last = date.fromisoformat(_get(f"{ERDDAP}{dataset}.csv?time%5B(last)%5D").decode().split()[-1][:10])
-        except (OSError, ValueError, IndexError):
+            days = [date.fromisoformat(line[:10]) for line in _get(url).decode().splitlines()[2:]]
+        except (OSError, ValueError):
             continue  # la copia pública basta; se reintenta en la próxima corrida
-        for i in range((last - start).days + 1):
-            d = start + timedelta(days=i)
-            if (d, stage) not in known:
-                extra.append(Remote(d, stage, key_for(d, stage), ""))
+        extra += [Remote(d, stage, key_for(d, stage), "") for d in days if (d, stage) not in known]
     return extra
 
 

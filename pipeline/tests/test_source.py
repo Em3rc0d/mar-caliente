@@ -72,14 +72,20 @@ def test_all_origins_down_raises(monkeypatch):
 
 
 def test_erddap_fills_days_the_public_copy_lacks(monkeypatch):
-    csv = {"ncdcOisst21NrtAgg": "2026-12-28", "ncdcOisst21Agg": "2026-12-13"}
-    monkeypatch.setattr(source, "_get", lambda url: next(
-        f"time\nUTC\n{d}T12:00:00Z\n".encode() for k, d in csv.items() if f"/{k}.csv" in url))
+    # el final del 12 no existe: no debe pedirse, o ERDDAP entregaría el día vecino
+    times = {"ncdcOisst21NrtAgg": range(8, 29), "ncdcOisst21Agg": [8, 9, 10, 11, 13]}
+
+    def get(url):
+        assert "2026-12-08" in url and "last" in url
+        days = next(v for k, v in times.items() if f"/{k}.csv" in url)
+        return ("time\nUTC\n" + "".join(f"2026-12-{d:02d}T12:00:00Z\n" for d in days)).encode()
+
+    monkeypatch.setattr(source, "_get", get)
     have = [Remote(date(2026, 12, d), "preliminary", "k", "") for d in range(8, 22)]
     extra = source.missing_from_copy(have, date(2026, 12, 8))
     got = {(r.date.day, r.stage) for r in extra}
     assert {(d, "preliminary") for d in range(22, 29)} <= got
-    assert {(d, "final") for d in range(8, 14)} <= got and len(got) == 13
+    assert {(d, "final") for d in (8, 9, 10, 11, 13)} <= got and len(got) == 12
 
 
 def test_erddap_down_is_not_fatal(monkeypatch):
