@@ -44,7 +44,7 @@ def get(url, limit=60_000_000, **kw):
             body = b""
             for part in r.iter_content(1 << 16):
                 body += part
-                if len(body) > limit or time.time() - t > 90:
+                if len(body) > limit or time.time() - t > 150:
                     out["cortado"] = True
                     break
             out |= {"estado": r.status_code, "tipo": r.headers.get("content-type"), "tamano": r.headers.get("content-length"),
@@ -107,14 +107,19 @@ def senamhi():
              "ultimos": num[-6:], "espacios": dict(collections.Counter(n.split(":")[0] for n in names).most_common(12)),
              "otras": [n for n in names if re.search("avis|lluv|prec|temp", n, re.I) and not re.search(r"aviso\d+$", n)][:30]}
     out = {"idesep": info}
-    for n in [x for x in dict.fromkeys(num[-2:] + [536, 543, 544]) if x in num]:
-        i, b = get(root + f"g_100_01/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=g_100_01:aviso{n:03d}&outputFormat=application/json")
+    for layer in ("g_aviso:view_aviso", "g_prono_pp_24h:view_aviso24h", "g_dbphisis:aviso_hidro_pub"):
+        i, b = get(root + f"ows?service=WFS&version=1.0.0&request=GetFeature&typeName={layer}&outputFormat=application/json", limit=80_000_000)
         try:
             f = json.loads(b)["features"]
-            i["elementos"] = len(f); i["geometria"] = f[0]["geometry"] and f[0]["geometry"]["type"]
-            i["atributos"] = [{k: str(v)[:160] for k, v in x["properties"].items()} for x in f[:4]]
-        except Exception as e: i["lectura"] = f"{type(e).__name__}: {text(b)[:250]}"
-        out[f"aviso{n}"] = i
+            rows = [{k: str(v)[:140] for k, v in x["properties"].items()} for x in f]
+            i["elementos"] = len(f); i["campos"] = list(rows[0]) if rows else []
+            i["valores"] = {k: collections.Counter(r[k] for r in rows).most_common(14) for k in i["campos"]}
+            i["muestra"] = rows[-3:]
+            from shapely.geometry import Point, shape
+            geo = [(shape(x["geometry"]), r) for x, r in zip(f, rows) if x["geometry"]]
+            i["por_lugar"] = {k: [r for g, r in geo if g.geom_type.endswith("Polygon") and g.buffer(0).covers(Point(o, a))][-6:] for k, (a, o) in PLACES.items()}
+        except Exception as e: i["lectura"] = f"{type(e).__name__}: {str(e)[:150]} | {text(b)[:250]}"
+        out[layer] = i
     return out
 
 
@@ -129,6 +134,10 @@ def dengue():
     for w in range(51, 41, -1):
         i, b = get(f"https://www.dge.gob.pe/portal/docs/vigilancia/sala/2026/SE{w}/dengue.pdf")
         if b[:4] == b"%PDF":
+            i["completo"] = b.rstrip().endswith(b"%%EOF")
+            if not i["completo"]:
+                out[f"pdf_se{w}"] = i
+                continue
             t = "\n".join(p.extract_text() or "" for p in pypdf.PdfReader(io.BytesIO(b)).pages)
             i["texto"] = re.sub(r"[ \t]+", " ", t)[:3500]
             out[f"pdf_se{w}"] = i
