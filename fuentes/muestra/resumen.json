@@ -1,0 +1,19 @@
+{
+ "image": "rain-20261230T02.png",
+ "start": "2026-12-27T03:00Z",
+ "hours": 72,
+ "columns": 9,
+ "top": 100.0,
+ "box": {
+  "west": -84.0,
+  "north": 2.0,
+  "step": 0.1,
+  "width": 160,
+  "height": 220
+ },
+ "generated_at": "2026-12-30T18:16:21+00:00",
+ "source": "NASA GPM IMERG Late Run v07, procesado por dynamical.org (CC BY 4.0)",
+ "max_mm_24h": 227.1,
+ "max_mm_hora": 43.7,
+ "celdas_con_lluvia": 0.553
+}
