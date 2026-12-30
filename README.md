@@ -9,6 +9,9 @@
 ## Qué puedes hacer
 - Elegir tu costa y ver la temperatura, lo normal para la fecha y la diferencia con 1997.
 - Recorrer 2026 en un globo 3D, o en un mapa plano si tu equipo no tiene 3D.
+- Ver «Del mar a tu casa»: una animación de cómo el mar caliente puede terminar en lluvia y en zancudos.
+- Ver por dónde se movió la lluvia en los últimos tres días.
+- Mirar qué esperan los modelos para 2027 y cuánto se equivocaron antes.
 - Comparar cada día con 1982-83, 1997-98 y 2016-17, junto a la perspectiva oficial del Enfen.
 - Crear una tarjeta con fuente y fecha para compartir.
 
@@ -18,6 +21,8 @@
 flowchart LR
   A[NOAA OISST<br/>copia pública] --> C[Python en<br/>GitHub Actions]
   B[NOAA ERDDAP<br/>respaldo] --> C
+  I[NASA IMERG<br/>lluvia, vía dynamical.org] --> C
+  J[NOAA NMME<br/>pronóstico mensual] --> C
   C -->|valida y calcula| D[(rama datos)]
   D --> E[Web en<br/>TypeScript]
   E --> F[(rama sitio)]
@@ -32,6 +37,8 @@ El proceso está programado cuatro veces al día (la activación por horario sig
 - **Validación antes de publicar.** Se revisan la fecha interna, la grilla, el rango, las celdas de mar y los saltos bruscos. Un día dudoso se aparta y abre un aviso.
 - **«Normal» propio.** Promedio 1991-2020 por celda y día del año con ventana de 11 días, calculado con 10 958 archivos.
 - **Control externo.** El promedio Niño 1+2 se compara con el índice semanal del CPC. En las cuatro semanas de diciembre de 2026 revisadas, la mayor diferencia fue de 0,08 °C.
+- **Pronósticos con su historial.** En 101 pronósticos hechos tres meses antes, los modelos fallaron 0,6 °C en meses comunes y 1,2 °C con el mar muy caliente, siempre por debajo (17 de 17, en solo dos eventos). [Detalle](docs/referencias.md).
+- **Fuentes separadas.** Si la lluvia o el pronóstico fallan, se conserva lo anterior y el mar se publica igual.
 - **Trazabilidad.** Cada día guarda su archivo de origen y su huella SHA-256.
 - **Costo cero.** Sin servidores ni base de datos: archivos estáticos y planes gratuitos.
 
@@ -41,6 +48,8 @@ El proceso está programado cuatro veces al día (la activación por horario sig
 - El dato llega con uno o dos días de retraso.
 - La temperatura del mar no indica por sí sola lluvias ni inundaciones. No es un sistema de alerta: consulta al Senamhi y al Indeci.
 - La NOAA cambió insumos del producto en 2016: comparar con 1982 o 1997 sirve para diferencias grandes, no para décimas.
+- La lluvia por satélite muestra por dónde pasó, no cuánto cayó: [así la comparamos](docs/fuentes-del-mar-a-tu-casa.md) con estaciones en tierra.
+- No calcula el riesgo de dengue. El texto de salud resume al Minsa y no lo ha revisado un profesional.
 - Las comparaciones no descuentan el calentamiento del océano a largo plazo.
 
 ## Probarlo en tu equipo
@@ -56,6 +65,8 @@ npm run dev
 - [NOAA OISST v2.1](https://www.ncei.noaa.gov/products/optimum-interpolation-sst)
 - [Índices semanales del CPC](https://www.cpc.ncep.noaa.gov/data/indices/)
 - [Comunicados del Enfen](https://enfen.imarpe.gob.pe/comunicados/)
+- [NASA GPM IMERG](https://dynamical.org/catalog/nasa-imerg-analysis-late/), procesado por dynamical.org, CC BY 4.0
+- [NMME](https://www.cpc.ncep.noaa.gov/products/NMME/), de la NOAA
 - Países: [Natural Earth](https://www.naturalearthdata.com/) mediante `world-atlas`
 
 Proyecto independiente, sin relación con la NOAA ni con el Enfen. Código bajo licencia MIT. Más en [definición de producto](docs/producto.md) y [auditoría de las cifras](docs/integridad-datos.md).

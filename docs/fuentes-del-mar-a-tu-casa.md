@@ -1,6 +1,6 @@
 # Del mar a tu casa: reglas y prueba de fuentes
 
-Rama `del-mar-a-tu-casa`. Prueba del 30 de diciembre de 2026. Nada de esto está en la web publicada.
+Rama `del-mar-a-tu-casa`. Prueba del 30 de diciembre de 2026. Publicado ese mismo día, con el visto bueno del dueño del proyecto.
 
 ## Reglas del producto
 
@@ -61,8 +61,7 @@ Cantidad, enero a mayo de 2023 (GHCN-Daily): sumando 67 días de Piura, Chiclayo
 - Si algo falla, se conserva lo anterior y el mar se publica igual. Se abre un aviso si la lluvia pasa de 48 horas o si el día 15 aún no hay pronóstico del mes.
 - Ensayo en `fuentes/ensayo.json`.
 
-## Antes de pasar a main
+## Pendiente
 
-- Borrar `.github/workflows/ensayo.yml`.
 - Probar en un celular real.
-- Aprobar el texto de salud.
+- Revisión del texto de salud por un profesional.
