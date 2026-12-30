@@ -1,0 +1,25 @@
+# Prototipo: baja 72 horas de lluvia y las guarda como muestra en esta rama. No publica.
+name: Muestra de lluvia
+on:
+  push:
+    branches: [del-mar-a-tu-casa]
+    paths: [pipeline/marcaliente/rain.py, .github/workflows/lluvia.yml]
+permissions:
+  contents: write
+jobs:
+  lluvia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - run: pip install -q "./pipeline[dev]" "dynamical-catalog>=0.8"
+      - run: cd pipeline && pytest -q
+      - run: |
+          set -o pipefail
+          mkdir -p fuentes/muestra && cd pipeline && python -m marcaliente.rain ../fuentes/muestra | tee ../fuentes/muestra/resumen.json
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A fuentes/muestra && git commit -qm "Muestra real de lluvia" && git push -q origin HEAD:del-mar-a-tu-casa
