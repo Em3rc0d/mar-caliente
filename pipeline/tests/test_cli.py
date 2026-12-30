@@ -48,6 +48,9 @@ def test_events_have_daily_series_and_five_day_layers(monkeypatch, tmp_path):
     assert ev["series"] == [4.0] * 5 + [None] + [4.0] * 5
     assert ev["coast"]["paita"] == [4.0] * 5 + [None] + [4.0] * 5
     assert (tmp_path / ev["frames"][0]["layer"]).exists()
+    src = json.loads((tmp_path / "events" / "fuentes.json").read_text())
+    assert len(src) == 10 and "1982-01-06" not in src
+    assert src["1982-01-01"] == ["oisst-avhrr-v02r01.19820101.nc", "s3", "a" * 64]
 
 
 APPROVED = {"number": 22, "year": 2026}

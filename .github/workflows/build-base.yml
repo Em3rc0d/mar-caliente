@@ -1,3 +1,4 @@
+# Los eventos incluyen events/fuentes.json: archivo, origen y SHA-256 de cada día.
 # Calcula lo «normal» una sola vez y los tres eventos pasados cada vez que cambia este archivo.
 name: Construir la base
 on:

@@ -5,9 +5,9 @@ import { ageInDays, freshness, LayerCache, limaToday, loadIndex, loadJson, DATA,
 import { FlatMap } from "./flatmap";
 import { Globe, type View } from "./globe";
 import { drawCard } from "./card";
-import { anomalyAt, ending, facts, isPlace, pastSeries, place, PLACES, sentence, type Normals, type PlaceId } from "./places";
+import { anomalyAt, ending, facts, isPlace, pastSeries, place, PLACES, sentence, weekAround, type Normals, type PlaceId } from "./places";
 import { longDate, nextDay, Timeline } from "./timeline";
-import { inYear, signed, startTrend, valueOn, type Events, type Outlook } from "./trend";
+import { inYear, signed, startTrend, type Events, type Outlook } from "./trend";
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
 const STEP_DAYS = 7, STEP_MS = 150;
@@ -52,7 +52,7 @@ async function start() {
 
   const in1997 = (date: string) => {
     if (!events) return "–"; // aún cargando: no es lo mismo que no tener dato
-    const e = events && pastSeries(events[1997], id), v = e ? valueOn(e, inYear(date, 1997)) : null;
+    const e = events && pastSeries(events[1997], id), v = e ? weekAround(e, inYear(date, 1997)) : null;
     return v === null ? "Sin dato" : signed(v);
   };
 

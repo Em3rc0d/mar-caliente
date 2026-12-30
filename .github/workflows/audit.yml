@@ -2,8 +2,8 @@ name: Auditar cifras
 on:
   workflow_dispatch:
   push:
-    branches: [auditoria, main]
-    paths: [auditoria/**, .github/workflows/audit.yml]
+    branches: [auditoria]
+    paths: [auditoria/**]
 permissions:
   contents: write
 concurrency: {group: auditoria, cancel-in-progress: true}

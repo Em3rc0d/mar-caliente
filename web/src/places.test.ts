@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { anomalyAt, facts, isPlace, pastSeries, place, sentence } from "./places";
+import { anomalyAt, facts, weekAround, isPlace, pastSeries, place, sentence } from "./places";
 import type { Day } from "./data";
 
 const day = { date: "2026-12-28", nino12: 5.4, coast: { paita: 8.76, ilo: null } } as unknown as Day;
@@ -42,4 +42,11 @@ it("los años anteriores usan la serie del mismo lugar", () => {
   expect(pastSeries(e, "norte")!.series).toEqual([1]);
   expect(pastSeries(e, "paita")!.series).toEqual([2]);
   expect(pastSeries({ start: "1997-01-01", series: [1] }, "paita")).toBeNull();
+});
+
+describe("semana de otro año", () => {
+  const e = { start: "1997-12-01", series: [1, 2, 3, 4, 5, 6, 7, null, null, null] };
+  it("promedia siete días, no uno solo", () => expect(weekAround(e, "1997-12-04")).toBe(4));
+  it("con menos de cinco días no da cifra", () => expect(weekAround(e, "1997-12-09")).toBeNull());
+  it("no sale de la serie", () => expect(weekAround(e, "1996-01-01")).toBeNull());
 });

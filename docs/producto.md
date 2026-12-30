@@ -8,7 +8,7 @@ Una web pública que le dice a una persona de la costa peruana cómo está su ma
 **Para quién, en orden:** gente de la costa; estudiantes y docentes; periodistas. Las empresas son una hipótesis sin validar.
 
 ## Reglas
-1. **Tres cosas distintas, siempre rotuladas:** Observado, Análisis de Mar Caliente y Perspectiva oficial.
+1. **Tres cosas distintas, siempre rotuladas:** Estimación de la NOAA, Análisis de Mar Caliente y Perspectiva oficial.
 2. **Fuente, fecha y unidad** en cada dato. La fecha medida y la de publicación van por separado.
 3. **Una anomalía no es un impacto.** Sin pronósticos propios de lluvias, inundaciones o daños.
 4. **Los huecos se ven.** Ningún día se estima.

@@ -1,5 +1,5 @@
 import type { Day } from "./data";
-import type { EventSeries } from "./trend";
+import { valueOn, type EventSeries } from "./trend";
 
 /** Seis puertos y la franja que usan los índices oficiales (Niño 1+2). */
 export const PLACES = [
@@ -44,4 +44,11 @@ export function pastSeries(e: EventSeries, id: PlaceId): EventSeries | null {
   if (id === "norte") return e;
   const series = e.coast?.[id];
   return series ? { start: e.start, series } : null;
+}
+
+/** Promedio de los siete días centrados en la fecha. Un solo día de otro año es demasiado variable. */
+export function weekAround(e: EventSeries, date: string): number | null {
+  const near = [-3, -2, -1, 0, 1, 2, 3].map((k) => valueOn(e, new Date(Date.parse(date) + k * 86_400_000).toISOString().slice(0, 10)));
+  const ok = near.filter((v): v is number => v !== null);
+  return ok.length < 5 ? null : ok.reduce((a, b) => a + b, 0) / ok.length;
 }

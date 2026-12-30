@@ -42,10 +42,11 @@ def probe(today: date) -> dict:
 
 
 def fetch_many(days, workers=16):
-    """(día, SST o None, error) en orden, sin acumular archivos en memoria."""
+    """(día, SST o None, [archivo, origen, sha256] o error) en orden, sin acumular archivos en memoria."""
     def one(d):
         try:
-            return d, source.fetch(source.Remote(d, "final", source.key_for(d), ""))[0], None
+            sst, origin, sha = source.fetch(source.Remote(d, "final", source.key_for(d), ""))
+            return d, sst, [source.key_for(d).rsplit("/", 1)[1], origin, sha]
         except source.BadFile as e:
             return d, None, str(e)
     with ThreadPoolExecutor(workers) as pool:
@@ -79,18 +80,19 @@ EVENTS = {
 
 
 def events(base: Base, root: Path) -> dict:
-    out = {}
+    out, sources = {}, {}
     for name, (start, end) in EVENTS.items():
         folder = root / "events" / name
         folder.mkdir(parents=True, exist_ok=True)
         frames, series = [], []  # las series son diarias; las capas, cada 5 días
         coast = {place: [] for place in grid.COAST}
-        for d, sst, _ in fetch_many(day_range(start, end)):
+        for d, sst, info in fetch_many(day_range(start, end)):
             if sst is None:
                 series.append(None)
                 for values in coast.values():
                     values.append(None)
                 continue
+            sources[str(d)] = info
             anom = base.anomaly(sst, d)
             day = summary(anom)
             series.append(day["nino12"])
@@ -101,6 +103,7 @@ def events(base: Base, root: Path) -> dict:
             (folder / f"{d}.png").write_bytes(encode(anom))
             frames.append({"date": str(d), "layer": f"events/{name}/{d}.png", **day})
         out[name] = {"start": str(start), "end": str(end), "series": series, "coast": coast, "frames": frames}
+    write_json(root / "events" / "fuentes.json", sources)
     write_json(root / "events.json", out)
     return {k: len(v["frames"]) for k, v in out.items()}
 

@@ -25,7 +25,7 @@ flowchart LR
   C -->|falla o dato raro| H[Aviso en Issues]
 ```
 
-El proceso corre cuatro veces al día. Si nada cambió, no publica nada. Si la fuente falla, la web conserva el último dato bueno y muestra su fecha.
+El proceso está programado cuatro veces al día (la activación por horario sigue [en verificación](docs/integridad-datos.md)). Si nada cambió, no publica nada. Si la fuente falla, la web conserva el último dato bueno y muestra su fecha.
 
 ## Decisiones de ingeniería
 - **Datos preliminares y finales.** El preliminar se publica primero y el final lo reemplaza unas dos semanas después, sin duplicar el día.
@@ -36,9 +36,11 @@ El proceso corre cuatro veces al día. Si nada cambió, no publica nada. Si la f
 - **Costo cero.** Sin servidores ni base de datos: archivos estáticos y planes gratuitos.
 
 ## Límites
+- Es una estimación que combina satélites, barcos y boyas, no una medición directa. Cerca de la costa tiene más error.
 - Celdas de unos 28 km: no distingue una playa de otra ni equivale a medir en el muelle.
 - El dato llega con uno o dos días de retraso.
 - La temperatura del mar no indica por sí sola lluvias ni inundaciones. No es un sistema de alerta: consulta al Senamhi y al Indeci.
+- La NOAA cambió insumos del producto en 2016: comparar con 1982 o 1997 sirve para diferencias grandes, no para décimas.
 - Las comparaciones no descuentan el calentamiento del océano a largo plazo.
 
 ## Probarlo en tu equipo
@@ -56,4 +58,4 @@ npm run dev
 - [Comunicados del Enfen](https://enfen.imarpe.gob.pe/comunicados/)
 - Países: [Natural Earth](https://www.naturalearthdata.com/) mediante `world-atlas`
 
-Proyecto independiente, sin relación con la NOAA ni con el Enfen. Código bajo licencia MIT. Más en [definición de producto](docs/producto.md).
+Proyecto independiente, sin relación con la NOAA ni con el Enfen. Código bajo licencia MIT. Más en [definición de producto](docs/producto.md) y [auditoría de las cifras](docs/integridad-datos.md).

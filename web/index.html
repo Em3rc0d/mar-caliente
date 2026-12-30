@@ -24,7 +24,7 @@
         <dl class="datos">
           <div><dt>Temperatura del mar</dt><dd id="sst">–</dd></div>
           <div><dt>Normal para la fecha</dt><dd id="normal">–</dd></div>
-          <div><dt>Sobre lo normal en 1997</dt><dd id="en1997">–</dd></div>
+          <div><dt>Esa semana de 1997</dt><dd id="en1997">–</dd></div>
         </dl>
         <button id="compartir" disabled>Crear tarjeta para compartir</button>
       </header>
@@ -51,8 +51,8 @@
         <p id="error" role="alert" hidden></p>
         <p id="frescura"></p>
         <p id="sin3d" hidden>Tu equipo no puede mostrar el globo, así que ves un mapa plano con los mismos datos.</p>
-        <p id="ayuda"><strong>Observado.</strong> <span id="alcance"></span> «Normal» es el promedio de cada fecha entre 1991 y 2020.</p>
-        <p>Fuente: NOAA OISST v2.1, satélites y boyas. <span id="publicado"></span></p>
+        <p id="ayuda"><strong>Estimación de la NOAA.</strong> <span id="alcance"></span> «Normal» es el promedio de cada fecha entre 1991 y 2020. La cifra de 1997 es el promedio de los siete días alrededor de la misma fecha, sobre ese mismo «normal».</p>
+        <p>Fuente: NOAA OISST v2.1, a partir de satélites, barcos y boyas. <span id="publicado"></span></p>
       </section>
       <p id="tendencia-error" role="status" hidden>No se pudo cargar la comparación con otros años. Vuelve a cargar la página en un momento.</p>
       <section id="tendencia" aria-labelledby="t-titulo" hidden>
@@ -83,13 +83,15 @@
         <details>
           <summary>Cómo se calcula y qué límites tiene</summary>
           <ul>
-            <li>La NOAA combina satélites y boyas en celdas de unos 28 km. No distingue una playa de otra.</li>
+            <li>No es un termómetro en el agua. La NOAA combina satélites, barcos y boyas en celdas de unos 28 km y completa con un método estadístico donde ese día faltan mediciones.</li>
+            <li>Cerca de la costa la estimación tiene más error que mar adentro. Una cifra con un decimal no significa que sea exacta al decimal.</li>
             <li>Cada puerto es el promedio del mar a 50 km o menos. Una medición en el muelle puede ser distinta.</li>
             <li>El dato suele llegar uno o dos días después y es preliminar. Unas dos semanas más tarde lo reemplaza el definitivo.</li>
-            <li>«Normal» es nuestro cálculo con 30 años de datos y una ventana de 11 días. Otras instituciones usan otros periodos y sus cifras pueden variar.</li>
+            <li>«Normal» es nuestro cálculo con 30 años de datos y una ventana de 11 días. Con el periodo 1971-2000 que usa el archivo original de la NOAA, la diferencia puede cambiar más de 1&nbsp;°C.</li>
+            <li>La NOAA mejoró los insumos de este producto desde 2016. Las comparaciones con 1982 y 1997 usan el mismo producto, pero no exactamente los mismos insumos: valen para diferencias grandes, no para décimas.</li>
             <li>Los días sin dato quedan vacíos. Nunca los estimamos.</li>
           </ul>
-          <p>El código, los datos y el método están en <a href="https://github.com/Em3rc0d/mar-caliente">GitHub</a>.</p>
+          <p>El código, los datos y la <a href="https://github.com/Em3rc0d/mar-caliente/blob/main/docs/integridad-datos.md">auditoría de las cifras</a> están en GitHub.</p>
         </details>
       </section>
     </main>
