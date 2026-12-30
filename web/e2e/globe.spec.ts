@@ -123,6 +123,7 @@ test("del mar a tu casa: cinco pasos, dos mares y un balde", async ({ page }) =>
   await s.getByRole("button", { name: "Año normal" }).click();
   await s.getByRole("button", { name: "Destapar el balde" }).click();
   await expect(title).toHaveText("Puede haber dengue sin lluvia");
+  for (const t of ["dificultad para respirar", "naproxeno", "ivermectina", "Línea 113"]) await expect(s.locator(".salud")).toContainText(t);
   await s.getByRole("button", { name: "4. Lluvia" }).click();
   await expect(s.locator(".tapar")).toBeHidden();
   await s.getByRole("button", { name: "Animar" }).click();
