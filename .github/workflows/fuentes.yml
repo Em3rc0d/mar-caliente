@@ -14,10 +14,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.13"}
-      - run: pip install -q requests openpyxl "dynamical-catalog>=0.8"
+      - run: pip install -q requests pypdf "dynamical-catalog>=0.8"
       - run: python fuentes/probar.py fuentes/informe.json
       - name: Guardar el informe en esta rama
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add fuentes/informe.json && git commit -qm "Informe de fuentes" && git push -q origin HEAD:del-mar-a-tu-casa
+          git add -A fuentes/informe.json && git commit -qm "Informe de fuentes" && git push -q origin HEAD:del-mar-a-tu-casa

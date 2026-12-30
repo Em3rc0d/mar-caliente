@@ -28,6 +28,8 @@ def allowed(url):
         except requests.RequestException as e:
             _robots[host] = (None, type(e).__name__)
     rp, state = _robots[host]
+    if isinstance(state, int) and state >= 500:  # RFC 9309: si robots.txt falla en el servidor, no se entra
+        return False, state
     return (rp is None or rp.can_fetch(UA, url)), state
 
 
@@ -75,7 +77,7 @@ def rain():
             tot = mm.sum("time", skipna=True)
             out[name] = {"ultimo": str(last), "retraso_h": round((np.datetime64("now") - last) / np.timedelta64(1, "h"), 1),
                 "forma": dict(box.sizes), "trozos": str(v.encoding.get("chunks")), "faltan": round(float(box.isnull().mean()), 4),
-                "faltan_por_media_hora": [round(float(x), 2) for x in box.isnull().mean(("latitude", "longitude")).values],
+                "medias_horas_incompletas": int((box.isnull().mean(("latitude", "longitude")) > 0).sum()),
                 "mm_24h": {k: round(float(tot.sel(latitude=a, longitude=o, method="nearest")), 1) for k, (a, o) in PLACES.items()},
                 "max_24h": round(float(tot.max()), 1), "atributos": {k: str(x)[:300] for k, x in ds.attrs.items()}}
         except Exception as e:
@@ -84,61 +86,54 @@ def rain():
     return out
 
 
+def compare_rain():
+    """Mismas 24 horas en la versión rápida y en la tardía."""
+    import dynamical_catalog
+    a, b = (dynamical_catalog.open(f"nasa-imerg-analysis-{n}", chunks=None)["precipitation_surface"] for n in ("early", "late"))
+    end = b.time.values[-1]
+    out = {"fin": str(end)}
+    for n, v in (("rapida", a), ("tardia", b)):
+        w = v.sel(time=slice(None, end)).isel(time=slice(-48, None))
+        out[n] = {k: round(float((w.sel(latitude=y, longitude=x, method="nearest").load() * 1800).sum()), 1) for k, (y, x) in PLACES.items()}
+    return out
+
+
 def senamhi():
-    out = {}
-    for k, u in {
-        "avisos_observatorio": "https://observatorio.senamhi.gob.pe/avisos/avisos-meteorologicos",
-        "lluvia_24h": "https://observatorio.senamhi.gob.pe/avisos/aviso-lluvias-intensas-24h",
-        "datos": "https://observatorio.senamhi.gob.pe/investigadores/datos",
-        "avisos_web": "https://www.senamhi.gob.pe/?p=aviso-meteorologico",
-        "idesep": "https://idesep.senamhi.gob.pe/geoserver/ows?service=WFS&version=1.0.0&request=GetCapabilities",
-    }.items():
-        info, b = get(u); h = text(b)
-        info["avisos_en_texto"] = sorted(set(re.findall(r"Aviso N\.?\s*°?\s*\d+ de \d{4}", re.sub(r"<[^>]+>", " ", h))))[:12]
-        info["pistas"] = sorted(set(re.findall(r"[\"'(]((?:https?://|/)[^\"'() ]*(?:api|json|geojson|csv|wfs|wms|terminos|condiciones|licen)[^\"'() ]*)", h, re.I)))[:25]
-        if k == "idesep": info["capas_aviso"] = [n for n in re.findall(r"<Name>([^<]+)</Name>", h) if re.search("avis|lluv|prec", n, re.I)][:40]
-        out[k] = info
+    root = "https://idesep.senamhi.gob.pe/geoserver/"
+    info, b = get(root + "ows?service=WFS&version=1.0.0&request=GetCapabilities")
+    h = text(b); names = re.findall(r"<Name>([^<]+)</Name>", h)
+    num = sorted({int(m[1]) for n in names if (m := re.fullmatch(r"g_100_01:aviso(\d+)", n))})
+    info |= {"acceso": re.findall(r"<(Fees|AccessConstraints|Abstract)>([^<]{1,300})", h)[:6], "numeros": [num[0], num[-1], len(num)] if num else [],
+             "ultimos": num[-6:], "espacios": dict(collections.Counter(n.split(":")[0] for n in names).most_common(12)),
+             "otras": [n for n in names if re.search("avis|lluv|prec|temp", n, re.I) and not re.search(r"aviso\d+$", n)][:30]}
+    out = {"idesep": info}
+    for n in [x for x in dict.fromkeys(num[-2:] + [536, 543, 544]) if x in num]:
+        i, b = get(root + f"g_100_01/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=g_100_01:aviso{n:03d}&outputFormat=application/json")
+        try:
+            f = json.loads(b)["features"]
+            i["elementos"] = len(f); i["geometria"] = f[0]["geometry"] and f[0]["geometry"]["type"]
+            i["atributos"] = [{k: str(v)[:160] for k, v in x["properties"].items()} for x in f[:4]]
+        except Exception as e: i["lectura"] = f"{type(e).__name__}: {text(b)[:250]}"
+        out[f"aviso{n}"] = i
     return out
 
 
 def dengue():
-    import openpyxl
     out = {}
-    base = "https://app7.dge.gob.pe/maps2/sala_diaria_dengue.html"
-    info, b = get(base); h = text(b)
-    info["titulos"] = [re.sub(r"\s+", " ", re.sub("<[^>]+>", "", x)).strip()[:160] for x in re.findall(r"<h[1-4][^>]*>(.*?)</h[1-4]>", h, re.S)][:25]
-    info["actualizado"] = sorted(set(re.findall(r"[^<>\"]{0,80}(?:actualiza|corte|SE\s?\d\d?)[^<>\"]{0,80}", h[:3_000_000], re.I)), key=len)[:15]
-    info["scripts_json"] = [{"id": i[:60], "bytes": len(j), "claves": list(json.loads(j))[:20] if j.strip().startswith("{") else None}
-                            for i, j in re.findall(r"<script[^>]*application/json[^>]*?(?:data-for|id)=\"([^\"]*)\"[^>]*>(.*?)</script>", h, re.S)[:15]]
-    links = re.findall(r"(?:href|src)=\"([^\"]+\.(?:xlsx?|csv|json))\"", h, re.I)
-    info["enlaces"] = links[:10]
-    info["libros"] = []
-    import base64
-    books = [("incrustado", base64.b64decode(x)) for x in re.findall(r"base64,(UEsDB[A-Za-z0-9+/=]+)", h)]
-    for name, data in books[:6]:
-        wb = openpyxl.load_workbook(io.BytesIO(data), read_only=True, data_only=True)
-        for ws in wb:
-            rows = ws.iter_rows(values_only=True)
-            heads = [[str(c)[:40] if c is not None else None for c in r] for _, r in zip(range(1), rows)]
-            info["libros"].append({"origen": name, "hoja": ws.title, "filas": ws.max_row, "encabezado": heads})
-    out["tablero_diario"] = info
-    page = "https://www.datosabiertos.gob.pe/dataset/vigilancia-epidemiol%C3%B3gica-de-dengue"
-    info, b = get(page); h = text(b)
-    csvs = sorted({urljoin(page, x) for x in re.findall(r"href=\"([^\"]+\.csv)\"", h)})
-    info["csv"] = csvs; info["licencia"] = re.findall(r"rel=\"license\"[^>]*>([^<]+)|(https?://[^\"]*(?:licen|commons)[^\"]*)", h)[:4]
-    out["datos_abiertos"] = info
-    if csvs:
-        info, b = get(csvs[-1], limit=200_000_000)
-        lines = b.decode("utf-8-sig", "replace").splitlines()
-        if len(lines) > 1:
-            sep = ";" if lines[0].count(";") > lines[0].count(",") else ","
-            cols = [c.strip('" ').lower() for c in lines[0].split(sep)]; info["columnas"] = cols
-            yr = next((i for i, c in enumerate(cols) if c in ("ano", "año")), None)
-            if yr is not None:
-                info["casos_por_ano"] = dict(sorted(collections.Counter(p[yr].strip('"') for l in lines[1:] if len(p := l.split(sep)) == len(cols)).items())[-6:])
-        out["csv_historico"] = info
-    for w in (50, 51):
-        out[f"pdf_se{w}"], _ = get(f"https://www.dge.gob.pe/portal/docs/vigilancia/sala/2026/SE{w}/dengue.pdf")
+    for k, u in {"sala": "https://www.dge.gob.pe/sala-situacional-dengue/", "salas": "https://www.dge.gob.pe/portalnuevo/sala-de-situacion/",
+                 "tablero": "https://app7.dge.gob.pe/maps2/sala_diaria_dengue.html"}.items():
+        info, b = get(u); h = text(b)
+        info["enlaces"] = sorted({x for x in re.findall(r"(?:href|src)=[\"']([^\"']+)", h) if re.search(r"dengue|SE\d\d|app\d|powerbi|shiny|\.csv|\.xls", x, re.I)})[:30]
+        out[k] = info
+    import pypdf
+    for w in range(51, 41, -1):
+        i, b = get(f"https://www.dge.gob.pe/portal/docs/vigilancia/sala/2026/SE{w}/dengue.pdf")
+        if b[:4] == b"%PDF":
+            t = "\n".join(p.extract_text() or "" for p in pypdf.PdfReader(io.BytesIO(b)).pages)
+            i["texto"] = re.sub(r"[ \t]+", " ", t)[:3500]
+            out[f"pdf_se{w}"] = i
+            break
+        out[f"pdf_se{w}"] = {"estado": i.get("estado"), "final": i.get("final")}
     return out
 
 
@@ -161,7 +156,7 @@ def air():
 
 
 result = {"hora": datetime.now(timezone.utc).isoformat(timespec="seconds")}
-for f in (rain, senamhi, dengue, air):
+for f in (rain, compare_rain, senamhi, dengue, air):
     try: result[f.__name__] = f()
     except Exception: result[f.__name__] = {"fallo": traceback.format_exc()[-900:]}
 json.dump(result, open(sys.argv[1], "w"), ensure_ascii=False, indent=1, default=str)
