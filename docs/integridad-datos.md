@@ -2,7 +2,7 @@
 
 30 de diciembre de 2026. Datos revisados: 28 de diciembre de 2026, preliminar.
 
-**Veredicto:** los cálculos son correctos y reproducibles. La anomalía de Paita, +8,8 °C, no sale de un error de coordenadas, fechas ni promedios. Es una estimación, no una medición directa, y su valor exacto depende del «normal» elegido. **La actualización por horario no ha funcionado todavía.**
+**Veredicto:** los cálculos son correctos y reproducibles. La anomalía de Paita, +8,8 °C, no sale de un error de coordenadas, fechas ni promedios. Es una estimación, no una medición directa, y su valor exacto depende del «normal» elegido. La actualización por horario ya corrió una vez de punta a punta; falta comprobar que sea constante.
 
 ## Cómo se revisó
 `auditoria/auditar.py` no usa código del proyecto. Vuelve a los archivos de la NOAA, busca las celdas con otra fórmula y recalcula. El resultado completo está en [`auditoria-2026-12-30.json`](auditoria-2026-12-30.json).
@@ -41,7 +41,21 @@ Cada puerto es el promedio simple de las celdas de mar con centro a 50 km o meno
 3. **El «normal» elegido mueve la cifra.** Con la base 1971-2000 del archivo de la NOAA, Paita sería +7,5 y Tumbes +6,9. *Corregido: se explica en la web.* La conclusión no cambia: es muy anómalo con ambas.
 4. **Los insumos no son idénticos entre épocas.** La NOAA mejoró el producto desde enero de 2016. *Corregido: se advierte que la comparación vale para diferencias grandes, no para décimas.*
 5. **La serie histórica no guardaba su procedencia por día.** *Corregido: `events/fuentes.json` registra archivo, origen y SHA-256.*
-6. **Ninguna corrida se ha activado por horario.** Las 27 registradas hasta la revisión fueron por cambios en el código. **Abierto.** Causa probable: GitHub asocia el horario a la última cuenta que editó esa línea, y fue la de Claude, sin acceso propio al repo.
+6. **La activación por horario tardó en empezar.** Hasta las 10:34 a. m. no había ninguna corrida con evento `schedule`. La primera se creó a las 12:03 p. m. **En observación.**
+
+### Rectificación sobre el horario
+La primera versión de este informe daba como causa probable que la última cuenta que editó el cron fue la de Claude. **Esa hipótesis queda descartada:** la corrida de las 12:03 salió sin cambiar el cron y con `Em3rc0d` como actor. La causa del retraso no está determinada; GitHub documenta que los horarios pueden atrasarse o perderse con carga alta.
+
+### Primera corrida por horario, de punta a punta
+| Paso | Evidencia |
+|---|---|
+| Evento | `schedule`, creado el 30 de diciembre a las 17:03:43 UTC, sobre `80239fa` |
+| Consulta | Encontró las versiones finales del 12 y el 14 de diciembre en ERDDAP |
+| Validación | Ningún día rechazado, ningún aviso abierto |
+| Cambio | Los dos preliminares se reemplazaron. Paita: 12 dic, +8,97 → +8,73; 14 dic, +8,86 → +8,63 |
+| Publicación | Ramas `datos` y `sitio` con el mismo índice; la web muestra «publicados el 30 de diciembre a las 12:04 p. m.» |
+
+**Aún no demostrado:** la entrada de un día nuevo por horario. El último dato sigue siendo del 28 de diciembre.
 
 ## Qué se puede afirmar
 - **Sí:** «Según la estimación de la NOAA, el mar frente a Paita está cerca de 9 °C más caliente que el promedio 1991-2020 para la fecha».
@@ -56,6 +70,8 @@ Cada puerto es el promedio simple de las celdas de mar con centro a 50 km o meno
 ## Criterio de salida
 - [x] Seis puertos, anomalías, climatología y series verificados
 - [x] Comparación con 1997 con método documentado
+- [x] Primera corrida por horario verificada de punta a punta
+- [ ] Entrada de un día nuevo por horario
 - [ ] Siete días de actualización por horario
 - [ ] Contraste con un segundo satélite
 - [ ] Celular real: globo y botón Compartir
