@@ -82,18 +82,25 @@ function monthTable(now: Point[], past: Point[][]) {
   return `<table><thead><tr><th>Mes</th><th>2026-27</th>${PAST.map((p) => `<th>${p.name}</th>`).join("")}</tr></thead><tbody>${[...rows].map(([m, s]) => `<tr><th>${month(m)}</th>${s.map((v) => `<td>${mean(v)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
 }
 
-const json = async (url: string) => {
-  const r = await fetch(url, { cache: "no-cache" });
-  if (!r.ok) throw new Error(`${url}: ${r.status}`);
-  return r.json();
-};
+async function json(url: string, retries = 1) {
+  try {
+    const r = await fetch(url, { cache: "no-cache" });
+    if (!r.ok) throw new Error(`${url}: ${r.status}`);
+    return await r.json();
+  } catch (error) {
+    if (!retries) throw error;
+    await new Promise((done) => setTimeout(done, 1500));
+    return json(url, retries - 1);
+  }
+}
 
-/** La sección aparece solo si hay eventos pasados y perspectiva; si no, el globo sigue solo. */
+/** La sección aparece solo si hay eventos pasados y perspectiva; si no, se avisa y el globo sigue solo. */
 export async function startTrend(root: HTMLElement, days: Day[], demo = false) {
   let events: Record<string, EventSeries>, outlook: Outlook;
   try {
     [events, outlook] = await Promise.all([json(`${DATA}events.json`), json(`${import.meta.env.BASE_URL}content/enfen.json`)]);
   } catch {
+    document.querySelector<HTMLElement>("#tendencia-error")!.hidden = false;
     return;
   }
   const $ = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;

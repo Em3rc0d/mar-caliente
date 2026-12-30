@@ -18,7 +18,7 @@ function makeView(): View {
     const flat = canvas.cloneNode() as HTMLCanvasElement; // un lienzo que falló con WebGL no sirve para 2D
     canvas.replaceWith(flat);
     document.body.classList.add("sin-3d");
-    $("#ayuda").textContent = "Tu equipo no puede mostrar el globo, así que ves un mapa plano con los mismos datos.";
+    $("#sin3d").hidden = false;
     return new FlatMap(flat);
   }
 }

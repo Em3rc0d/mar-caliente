@@ -24,6 +24,8 @@ test("sin WebGL aparece el mapa plano con los mismos datos", async ({ page }) =>
   });
   await page.goto("/?quieto");
   await expect(page.locator("#globo.flat")).toBeVisible();
+  await expect(page.locator("#sin3d")).toBeVisible();
+  await expect(page.locator("#ayuda")).toContainText("promedio de cada fecha entre 1991 y 2020");
   await expect(page.locator("#titular")).toContainText("más caliente de lo normal");
   expect(await noOverflow(page)).toBe(true);
 });
@@ -58,4 +60,14 @@ test("2027 se recorre día a día sin inventar cifras", async ({ page }) => {
   await s.locator("input").evaluate((el: HTMLInputElement) => { el.value = "426"; el.dispatchEvent(new Event("input")); });
   await expect(s.locator(".lectura div").first()).toContainText("Aún no ocurre");
   expect(await noOverflow(page)).toBe(true);
+});
+
+test("si la comparación falla una vez, se reintenta; si sigue fallando, lo dice", async ({ page }) => {
+  let n = 0;
+  await page.route("**/events.json", (r) => (n++ ? r.continue() : r.abort()));
+  await page.goto("/?quieto");
+  await expect(page.locator("#tendencia .fecha")).toHaveText("21 de diciembre de 2026", { timeout: 8000 });
+  await page.route("**/events.json", (r) => r.abort());
+  await page.reload();
+  await expect(page.locator("#tendencia-error")).toContainText("Vuelve a cargar la página", { timeout: 8000 });
 });
