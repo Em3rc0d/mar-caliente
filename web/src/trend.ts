@@ -34,6 +34,28 @@ export function readout(date: string, seen: Map<string, number>, today: string) 
   return { now: v !== undefined ? signed(v) : date > today ? "Aún no ocurre" : "Sin dato todavía" };
 }
 
+/** Último mes seguido, desde enero del segundo año, con un promedio de +1 °C o más. */
+export function lasted(e: EventSeries, base: number): string | null {
+  let until: string | null = null;
+  for (let m = 1; m <= 8; m++) {
+    const month = `${base + 1}-${String(m).padStart(2, "0")}`, days = Array.from({ length: 31 }, (_, i) => `${month}-${String(i + 1).padStart(2, "0")}`);
+    const v = days.filter((d) => plus(d, 0) === d).map((d) => valueOn(e, d)).filter((n): n is number => n !== null);
+    if (v.length < 20 || v.reduce((a, b) => a + b, 0) / v.length < 1) break;
+    until = month;
+  }
+  return until;
+}
+
+/** Cuánto duró el calor después de 1982 y 1997: la respuesta corta de esta parte. */
+export function precedent(events: Record<number, EventSeries>, id: PlaceId): string {
+  const [a, b] = [1982, 1997].map((base) => {
+    const e = pastSeries(events[base], id), until = e && lasted(e, base);
+    // la serie termina en agosto: si seguía caliente, solo se sabe el mínimo
+    return until && `${until.endsWith("-08") ? "por lo menos " : ""}hasta ${longDate(`${until}-01`).split(" de ")[1]}`;
+  });
+  return a && b ? `En 1983, el mar frente ${place(id).to} ${place(id).name} siguió 1\u00a0°C o más sobre lo normal ${a}. En 1998, ${b}.` : "";
+}
+
 type Point = number | null;
 const W = 1000, SPAN = gap(FROM, TO);
 
@@ -131,12 +153,6 @@ export function startTrend(root: HTMLElement, days: Day[], events: Events, outlo
   box.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse" || e.buttons) follow(e); });
   narrow.addEventListener("change", draw);
 
-  $(".resumen").textContent = outlook.summary;
-  $(".lluvia").textContent = outlook.rain;
-  const link = document.createElement("a");
-  link.href = outlook.url;
-  link.textContent = `Comunicado Enfen N° ${outlook.number}-${outlook.year}`;
-  $(".fuente").append(link, `, del ${longDate(outlook.date)}. Para avisos de lluvia consulta al Senamhi, y para emergencias, al Indeci.`);
   at = Math.max(0, Math.min(SPAN, gap(FROM, days[days.length - 1].date))); // abre en el último día medido
   $(".aviso-demo").hidden = !demo;
   root.hidden = false;
@@ -150,7 +166,18 @@ export function startTrend(root: HTMLElement, days: Day[], events: Events, outlo
     });
     const scope = id === "norte" ? "" : " *El Enfen se refiere al mar entre 0° y 10° sur, no solo a este puerto.";
     $(".de-donde").textContent = `Mar frente ${place(id).to} ${place(id).name}. Grados sobre lo normal.${scope}`;
+    $(".precedente").textContent = precedent(events, id);
     $(".tabla").innerHTML = monthTable(now, past);
     draw();
   };
+}
+
+export function showOutlook(box: HTMLElement, outlook: Outlook) {
+  const $ = (s: string) => box.querySelector<HTMLElement>(s)!, link = document.createElement("a");
+  $(".resumen").textContent = outlook.summary;
+  $(".lluvia").textContent = outlook.rain;
+  link.href = outlook.url;
+  link.textContent = `Comunicado Enfen N° ${outlook.number}-${outlook.year}`;
+  $(".fuente").append(link, `, del ${longDate(outlook.date)}. Para avisos de lluvia consulta al Senamhi, y para emergencias, al Indeci.`);
+  box.hidden = false;
 }

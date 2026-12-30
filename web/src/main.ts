@@ -10,7 +10,7 @@ import { longDate, nextDay, Timeline } from "./timeline";
 import { startForecast, type Forecast } from "./forecast";
 import { startRain } from "./rain";
 import { startStory } from "./story";
-import { inYear, signed, startTrend, type Events, type Outlook } from "./trend";
+import { inYear, showOutlook, signed, startTrend, type Events, type Outlook } from "./trend";
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
 const STEP_DAYS = 7, STEP_MS = 150;
@@ -166,7 +166,7 @@ async function start() {
   select.addEventListener("change", () => { setPlace(select.value as PlaceId, still ? 0 : 900); remember(); });
   $("#acercar").addEventListener("click", () => view.zoom(0.82));
   $("#alejar").addEventListener("click", () => view.zoom(1.22));
-  $("#compartir").addEventListener("click", () => openCard().catch(() => {
+  for (const b of ["#compartir", ".avisar"]) $(b).addEventListener("click", () => openCard().catch(() => {
     $("#error").textContent = "No se pudo crear la tarjeta. Inténtalo otra vez.";
     $("#error").hidden = false;
   }));
@@ -175,15 +175,19 @@ async function start() {
   setPlace(id, still ? 0 : 1800);
   document.body.classList.add("listo");
   void loadJson<Normals>(`${DATA}normals.json`).then((n) => { normals = n; tell(); }, () => {});
-  void Promise.all([loadJson<Events>(`${DATA}events.json`), loadJson<Outlook>(`${import.meta.env.BASE_URL}content/enfen.json`)]).then(
-    ([e, outlook]) => {
+  const outlook = loadJson<Outlook>(`${import.meta.env.BASE_URL}content/enfen.json`);
+  outlook.then((o) => showOutlook($(".oficial"), o), () => {});
+  void Promise.all([loadJson<Events>(`${DATA}events.json`), outlook]).then(
+    ([e, official]) => {
       events = e;
-      setTrendPlace = startTrend($("#tendencia"), days, e, outlook, index.demo);
+      setTrendPlace = startTrend($("#tendencia"), days, e, official, index.demo);
       setTrendPlace(id);
       tell();
     },
   ).catch(() => ($("#tendencia-error").hidden = false));
-  void loadJson<Forecast>(`${DATA}forecast.json`).then((f) => startForecast($("#pronostico"), f, index.demo))
+  void loadJson<Forecast>(`${DATA}forecast.json`).then((f) => {
+    startForecast($("#pronostico"), f, outlook, still, index.demo);
+  })
     .catch(() => ($("#pronostico-error").hidden = false));
   // La hoja de lluvia pesa medio mega: se pide solo cuando la persona se acerca a esa parte.
   const seen = new IntersectionObserver(([e]) => {
@@ -194,7 +198,7 @@ async function start() {
   }, { rootMargin: "600px" });
   seen.observe($("#lluvia-estado"));
   await go(wanted >= 0 ? wanted : last);
-  $<HTMLButtonElement>("#compartir").disabled = current < 0;
+  for (const b of ["#compartir", ".avisar"]) $<HTMLButtonElement>(b).disabled = current < 0;
 }
 
 start().catch(() => {

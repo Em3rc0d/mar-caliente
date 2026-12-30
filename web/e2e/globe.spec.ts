@@ -123,7 +123,7 @@ test("del mar a tu casa: cinco pasos, dos mares y un balde", async ({ page }) =>
   await s.getByRole("button", { name: "Año normal" }).click();
   await s.getByRole("button", { name: "Destapar el balde" }).click();
   await expect(title).toHaveText("Puede haber dengue sin lluvia");
-  for (const t of ["dificultad para respirar", "naproxeno", "ivermectina", "Línea 113"]) await expect(s.locator(".salud")).toContainText(t);
+  for (const t of ["dificultad para respirar", "naproxeno", "ivermectina", "Línea 113"]) await expect(page.locator("#hacer .salud")).toContainText(t);
   await s.getByRole("button", { name: "4. Lluvia" }).click();
   await expect(s.locator(".tapar")).toBeHidden();
   await s.getByRole("button", { name: "Animar" }).click();
@@ -166,9 +166,20 @@ test("sin mapa de lluvia, el resto sigue y se enlaza al Senamhi", async ({ page 
 test("qué viene: se puede ver qué decían antes y cuánto fallaron", async ({ page }) => {
   await page.goto("/?quieto");
   const s = page.locator("#pronostico");
+  await expect(page.locator("#ver-2027")).toBeVisible();
+  await expect(s.locator(".pasos button")).toHaveCount(4);
   await expect(s.locator(".mes")).toHaveText("Pronóstico de diciembre");
   await expect(s.locator(".clave-banda")).toBeVisible();
   await expect(s.locator(".aciertos dd")).toHaveCount(2);
+  await expect(s.locator("input")).toBeHidden();
+  await s.getByRole("button", { name: "1. Lo que pasó" }).click();
+  await expect(s.locator(".repaso")).toContainText(/^Pasó de .* en enero de 2026/);
+  await expect(s.locator(".curva .elegido")).toHaveCount(0);
+  await s.getByRole("button", { name: "4. El Enfen" }).click();
+  await expect(s.locator(".repaso")).toContainText("magnitud extraordinaria hasta marzo de 2027");
+  await expect(s.locator(".curva .fase")).toHaveCount(3);
+  await s.getByRole("button", { name: "3. Cuánto fallaron" }).click();
+  await expect(s.locator(".mes")).toHaveText("Pronóstico de julio");
   await s.locator("input").evaluate((el: HTMLInputElement) => { el.value = "6"; el.dispatchEvent(new Event("input")); });
   await expect(s.locator(".repaso")).toContainText(/^En julio esperaban .* para diciembre\. Hasta el 21 va en/);
   await expect(s.locator(".clave-banda")).toBeHidden();
@@ -176,9 +187,32 @@ test("qué viene: se puede ver qué decían antes y cuánto fallaron", async ({ 
   expect(await noOverflow(page)).toBe(true);
 });
 
+test("la tendencia se reproduce sola, se puede detener y vive sin el Enfen", async ({ page }) => {
+  await page.route("**/enfen.json", (r) => r.abort());
+  await page.goto("/");
+  const s = page.locator("#pronostico");
+  await expect(s.locator(".pasos button")).toHaveCount(3);
+  await s.locator(".reproducir").click();
+  await expect(s.locator(".mes")).toHaveText("Lo que pasó");
+  await expect(s.locator(".mes")).toHaveText("Pronóstico de diciembre", { timeout: 8000 });
+  await s.locator(".reproducir").click();
+  await expect(s.locator(".reproducir")).toHaveText("Ver la tendencia");
+});
+
 test("sin pronóstico se enlaza al Enfen", async ({ page }) => {
   await page.route("**/forecast.json", (r) => r.abort());
   await page.goto("/?quieto");
   await expect(page.locator("#pronostico-error")).toBeVisible({ timeout: 8000 });
   await expect(page.locator("#pronostico")).toBeHidden();
+});
+
+test("la página es una sola historia: cada parte lleva a la siguiente", async ({ page }) => {
+  await page.goto("/?quieto");
+  await expect(page.locator(".oficial")).toContainText("Comunicado Enfen N°");
+  await expect(page.locator("#tendencia .precedente")).toContainText("1983");
+  const parts = await page.locator(".capitulo").evaluateAll((all) => all.map((e) => `#${e.id}`));
+  expect(parts).toEqual(["#cap-camino", "#cap-lluvia", "#cap-antes", "#cap-2027", "#cap-hacer"]);
+  expect(await page.locator(".sigue a").evaluateAll((all) => all.map((e) => e.getAttribute("href")))).toEqual(parts);
+  await page.locator("#hacer .avisar").click();
+  await expect(page.locator("#tarjeta")).toBeVisible();
 });

@@ -27,6 +27,7 @@
           <div><dt>Esa semana de 1997</dt><dd id="en1997">–</dd></div>
         </dl>
         <button id="compartir" disabled>Crear tarjeta para compartir</button>
+        <a id="ver-2027" href="#cap-2027">¿Qué se espera para 2027?</a>
       </header>
       <div class="escena">
         <canvas id="globo" tabindex="0" role="img" aria-label="Globo del Pacífico coloreado según cuánto se aleja el mar de su temperatura normal"></canvas>
@@ -54,6 +55,8 @@
         <p id="ayuda"><strong>Estimación de la NOAA.</strong> <span id="alcance"></span> «Normal» es el promedio de cada fecha entre 1991 y 2020. La cifra de 1997 es el promedio de los siete días alrededor de la misma fecha, sobre ese mismo «normal».</p>
         <p>Fuente: NOAA OISST v2.1, a partir de satélites, barcos y boyas. <span id="publicado"></span></p>
       </section>
+      <p class="sigue"><a href="#cap-camino">¿Qué tiene que ver ese mar con tu casa?</a></p>
+      <div class="capitulo" id="cap-camino">
       <section id="camino" aria-labelledby="c-titulo">
         <h2 id="c-titulo">Del mar a tu casa</h2>
         <p>Cómo un mar más caliente puede terminar en lluvia y en zancudos. Es un esquema, no un pronóstico.</p>
@@ -71,25 +74,10 @@
             <button class="pausa">Pausar</button>
           </div>
         </div>
-        <div class="salud">
-          <div>
-            <h3>Lo que sí se sabe</h3>
-            <p>La lluvia extrema y el calor pueden favorecer brotes de dengue. Un <a href="https://news.stanford.edu/stories/2026/03/climate-change-disease-outbreaks-dengue-fever-research">estudio sobre el Perú en 2023</a> los asocia con cerca del 60&nbsp;% de los casos en los distritos más golpeados; sus autores lo llaman una estimación inicial.</p>
-          </div>
-          <div>
-            <h3>Lo que puedes hacer</h3>
-            <p>Lava, escobilla y tapa los depósitos de agua. Bota lo que la acumule.</p>
-            <p>Si tienes fiebre, no te automediques. El Minsa pide evitar aspirina, ibuprofeno, naproxeno, diclofenaco, corticoides e ivermectina.</p>
-            <p><strong>Ve de inmediato a un centro de salud</strong> si hay dolor de barriga intenso, vómitos que no paran, sangrado o moretones, mucho sueño, decaimiento, irritabilidad o dificultad para respirar, aunque la fiebre haya bajado. Si estás embarazada, ve ante la sola sospecha.</p>
-            <p>Orientación gratis, las 24 horas: <a href="tel:113">Línea 113 Salud</a>.</p>
-            <p class="fuente">Minsa: <a href="https://www.gob.pe/41804-que-es-el-dengue-sintomas-y-signos">síntomas</a> y <a href="https://www.gob.pe/41805-que-es-el-dengue-prevencion-y-manejo-seguro-del-dengue">prevención</a>.</p>
-          </div>
-          <div>
-            <h3>Lo que esta web no dice</h3>
-            <p>No calculamos el riesgo de dengue de tu zona. También depende del agua guardada, los servicios y de si el virus circula. Los casos oficiales están en la <a href="https://www.dge.gob.pe/sala-situacional-dengue/">sala del CDC Perú</a>.</p>
-          </div>
-        </div>
       </section>
+      <p class="sigue"><a href="#cap-lluvia">Eso es un dibujo. Mira por dónde pasó la lluvia de verdad</a></p>
+      </div>
+      <div class="capitulo" id="cap-lluvia">
       <p id="lluvia-estado" role="status">Cargando el mapa de lluvia…</p>
       <section id="lluvia" aria-labelledby="l-titulo" hidden>
         <div class="lluvia-texto">
@@ -107,28 +95,14 @@
         </div>
         <canvas role="img" aria-label="Mapa del Perú con la lluvia estimada por satélite en la hora elegida"></canvas>
       </section>
-      <p id="pronostico-error" role="status" hidden>No se pudo cargar el pronóstico de los modelos. El oficial para el Perú está en la página del <a href="https://enfen.imarpe.gob.pe/">Enfen</a>.</p>
-      <section id="pronostico" aria-labelledby="p-titulo" hidden>
-        <h2 id="p-titulo">¿Qué viene y cuánto creerle?</h2>
-        <p class="aviso-demo" hidden>Estos pronósticos son inventados, solo para probar el diseño.</p>
-        <div class="respuesta"><h3></h3><p></p></div>
-        <div class="maquina">
-          <p class="mes"></p>
-          <p class="repaso" aria-live="polite"></p>
-          <div class="curva"></div>
-          <ul class="claves"><li><i class="real"></i>Lo que pasó</li><li><i class="elegido"></i>Este pronóstico</li><li class="clave-banda"><i class="banda"></i>8 de cada 10 escenarios</li><li><i class="otro"></i>Otros meses</li></ul>
-          <label for="mes-pronostico">Mueve la barra y mira qué decían antes</label>
-          <input id="mes-pronostico" type="range" min="0" value="0" />
-        </div>
-        <h3>Cuánto se equivocaron antes</h3>
-        <dl class="aciertos"></dl>
-        <p><strong>Que la curva baje no significa que la lluvia pare.</strong> El pronóstico oficial para el Perú es el del Enfen, que usa más información que esta comparación. Está más abajo.</p>
-        <p class="fuente">Son grados sobre lo normal en el mar entre 0° y 10° sur, frente a Ecuador y el norte del Perú: no es el pronóstico de tu playa ni de la lluvia. Fuente: <a href="https://www.cpc.ncep.noaa.gov/products/NMME/">NMME, de la NOAA</a>. <span class="detalle"></span> La comparación con lo que pasó es de Mar Caliente y usa el índice mensual oficial de la NOAA.</p>
-      </section>
+      <p class="sigue"><a href="#cap-antes">¿Cuánto puede durar? Mira qué pasó en 1982 y 1997</a></p>
+      </div>
+      <div class="capitulo" id="cap-antes">
       <p id="tendencia-error" role="status" hidden>No se pudo cargar la comparación con otros años. Vuelve a cargar la página en un momento.</p>
       <section id="tendencia" aria-labelledby="t-titulo" hidden>
-        <h2 id="t-titulo">2027 día a día, frente a otros años</h2>
+        <h2 id="t-titulo">¿Qué pasó otras veces?</h2>
         <p class="aviso-demo" hidden>Las líneas y cifras de temperatura son inventadas, solo para probar el diseño.</p>
+        <p class="precedente"></p>
         <p class="de-donde"></p>
         <p class="intro">Nadie puede saber hoy la temperatura exacta de cada día de 2027. Aquí comparas lo que se va midiendo con lo que pasó en la misma fecha de otros años y con lo que espera el Enfen.</p>
         <div class="dia">
@@ -141,8 +115,59 @@
         <input type="range" min="0" value="0" aria-label="Día de la comparación" />
         <p class="nota"><strong>Análisis de Mar Caliente.</strong> Las líneas salen de los mismos datos y del mismo «normal», pero comparar no es pronosticar: que un año haya seguido un camino no significa que 2027 lo repita. Parte de la diferencia con 1982 o 1997 puede deberse a que el océano también se ha calentado a largo plazo.</p>
         <details><summary>Ver promedios por mes</summary><div class="tabla"></div></details>
-        <div class="oficial"><h3>Perspectiva oficial del Enfen</h3><p class="resumen"></p><p class="lluvia"></p><p class="fuente"></p></div>
       </section>
+      <p class="sigue"><a href="#cap-2027">Ningún año se repite igual. Mira qué esperan para 2027</a></p>
+      </div>
+      <div class="capitulo" id="cap-2027">
+      <p id="pronostico-error" role="status" hidden>No se pudo cargar el pronóstico de los modelos. El oficial para el Perú está en la página del <a href="https://enfen.imarpe.gob.pe/">Enfen</a>.</p>
+      <section id="pronostico" aria-labelledby="p-titulo" hidden>
+        <h2 id="p-titulo">¿Se enfriará el mar del norte en 2027?</h2>
+        <p class="aviso-demo" hidden>Estos pronósticos son inventados, solo para probar el diseño.</p>
+        <div class="respuesta"><h3></h3><p></p></div>
+        <div class="maquina">
+          <ol class="pasos"></ol>
+          <p class="mes"></p>
+          <p class="repaso" aria-live="polite"></p>
+          <div class="curva"></div>
+          <ul class="claves"><li><i class="real"></i>Lo que pasó</li><li class="clave-modelo"><i class="elegido"></i>Este pronóstico</li><li class="clave-banda"><i class="banda"></i>8 de cada 10 escenarios</li><li class="clave-otros"><i class="otro"></i>Otros meses</li></ul>
+          <div class="elegir">
+            <label for="mes-pronostico">Mueve la barra y mira qué decían antes</label>
+            <input id="mes-pronostico" type="range" min="0" value="0" />
+          </div>
+          <button class="reproducir">Ver la tendencia</button>
+        </div>
+        <p><strong>Que la curva baje no significa que la lluvia pare.</strong> El pronóstico oficial para el Perú es el del Enfen, que usa más información que esta comparación. Está justo abajo.</p>
+        <details><summary>Cuánto se equivocaron antes y de dónde sale</summary><dl class="aciertos"></dl>
+          <p class="fuente">Son grados sobre lo normal en el mar entre 0° y 10° sur, frente a Ecuador y el norte del Perú: no es el pronóstico de tu playa ni de la lluvia. Fuente: <a href="https://www.cpc.ncep.noaa.gov/products/NMME/">NMME, de la NOAA</a>. <span class="detalle"></span> La comparación con lo que pasó es de Mar Caliente y usa el índice mensual oficial de la NOAA.</p>
+        </details>
+      </section>
+      <div class="oficial" hidden><h3>Perspectiva oficial del Enfen</h3><p class="resumen"></p><p class="lluvia"></p><p class="fuente"></p></div>
+      <p class="sigue"><a href="#cap-hacer">No puedes enfriar el mar, pero sí quitarle criaderos al zancudo</a></p>
+      </div>
+      <div class="capitulo" id="cap-hacer">
+      <section id="hacer" aria-labelledby="h-titulo">
+        <h2 id="h-titulo">Cuida tu casa del dengue</h2>
+        <div class="salud">
+          <div>
+            <h3>Lo que puedes hacer</h3>
+            <p>Lava, escobilla y tapa los depósitos de agua. Bota lo que la acumule.</p>
+            <p>Si tienes fiebre, no te automediques. El Minsa pide evitar aspirina, ibuprofeno, naproxeno, diclofenaco, corticoides e ivermectina.</p>
+            <p><strong>Ve de inmediato a un centro de salud</strong> si hay dolor de barriga intenso, vómitos que no paran, sangrado o moretones, mucho sueño, decaimiento, irritabilidad o dificultad para respirar, aunque la fiebre haya bajado. Si estás embarazada, ve ante la sola sospecha.</p>
+            <p>Orientación gratis, las 24 horas: <a href="tel:113">Línea 113 Salud</a>.</p>
+            <p class="fuente">Minsa: <a href="https://www.gob.pe/41804-que-es-el-dengue-sintomas-y-signos">síntomas</a> y <a href="https://www.gob.pe/41805-que-es-el-dengue-prevencion-y-manejo-seguro-del-dengue">prevención</a>.</p>
+          </div>
+          <div>
+            <h3>Lo que sí se sabe</h3>
+            <p>La lluvia extrema y el calor pueden favorecer brotes de dengue. Un <a href="https://news.stanford.edu/stories/2026/03/climate-change-disease-outbreaks-dengue-fever-research">estudio sobre el Perú en 2023</a> los asocia con cerca del 60&nbsp;% de los casos en los distritos más golpeados; sus autores lo llaman una estimación inicial.</p>
+          </div>
+          <div>
+            <h3>Lo que esta web no dice</h3>
+            <p>No calculamos el riesgo de dengue de tu zona. También depende del agua guardada, los servicios y de si el virus circula. Los casos oficiales están en la <a href="https://www.dge.gob.pe/sala-situacional-dengue/">sala del CDC Perú</a>.</p>
+          </div>
+        </div>
+        <button class="avisar" disabled>Compartir cómo está el mar</button>
+      </section>
+      </div>
       <section id="entender" aria-labelledby="e-titulo">
         <h2 id="e-titulo">Para entender El Niño</h2>
         <div class="respuestas">

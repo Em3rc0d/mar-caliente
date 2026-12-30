@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { addMonths, review, verdict, type Forecast } from "./forecast";
+import { addMonths, monthPosition, review, story, verdict, type Forecast } from "./forecast";
 
 const flat = (v: number) => Array(9).fill(v) as number[];
 const f: Forecast = {
@@ -23,4 +23,15 @@ test("el repaso distingue mes a medias, corto, pasado y último", () => {
   expect(review(f, "2026-10")).toContain("Casi acertó.");
   expect(review({ ...f, partial: null, past: { ...f.past, "2026-10": flat(7) } }, "2026-10")).toContain("Fue +5,9 °C. Se pasó por 1,1 °C.");
   expect(review(f, "2026-12")).toContain("8 de cada 10 escenarios quedan entre +1,8 °C y +3,1 °C");
+});
+
+test("la historia dice de dónde a dónde fue el mar y si el mes va a medias", () => {
+  expect(story(f)).toBe("Pasó de +3,6 °C en julio de 2026 a +5,9 °C en diciembre de 2026, hasta el 28. El cero es lo normal.");
+  expect(story({ ...f, partial: null })).not.toContain("hasta el");
+});
+
+test("ubica fechas en el eje de meses, también al cambiar de año", () => {
+  expect(monthPosition("2026-01-01", "2026-01")).toBe(-0.5);
+  expect(monthPosition("2027-04-01", "2026-01")).toBe(14.5);
+  expect(monthPosition("2026-12-14", "2026-02")).toBeCloseTo(9.92, 2);
 });
