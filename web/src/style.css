@@ -65,10 +65,10 @@ button:hover { background: #24454c; }
   #tiempo { grid-area: tiempo; }
 }
 
-#tendencia { border-top: 2px solid var(--tinta); margin-top: 2.5rem; padding: 2rem 0 3rem; display: grid; gap: 1rem; min-width: 0; }
+#tendencia, #entender { border-top: 2px solid var(--tinta); margin-top: 2.5rem; padding: 2rem 0 3rem; display: grid; gap: 1rem; min-width: 0; }
 h2 { font-weight: 780; font-stretch: 112%; font-size: clamp(1.6rem, 5.5vw, 2.6rem); line-height: 1.08; letter-spacing: -0.015em; margin: 0; max-width: 20ch; }
 h3 { font-size: 1.1rem; font-weight: 720; margin: 0 0 0.4rem; }
-#tendencia p { max-width: 68ch; }
+#tendencia p, #entender p, #entender li { max-width: 68ch; }
 .aviso-demo { background: #ffdf4d; padding: 0.5rem 0.75rem; font-weight: 650; }
 .dia { display: flex; align-items: center; gap: 0.75rem; }
 .dia button { width: 2.75rem; padding: 0; font-size: 1.5rem; }
@@ -98,4 +98,22 @@ th, td { padding: 0.35rem 1.25rem 0.35rem 0; text-align: right; white-space: now
 .oficial { background: var(--garua-clara); padding: 1.25rem; border-radius: 0.3rem; display: grid; gap: 0.6rem; }
 a { color: inherit; text-underline-offset: 0.2em; }
 @media (max-width: 40rem) { .lectura { grid-template-columns: 1fr 1fr; } }
-@media (min-width: 60rem) { #tendencia { grid-column: 1 / -1; } }
+.lugar { position: relative; color: var(--calor); border-bottom: 0.07em solid; cursor: pointer; }
+.lugar .cola { white-space: nowrap; }
+.lugar .cola::after { content: ""; display: inline-block; width: 0.3em; height: 0.3em; border: solid; border-width: 0 0.09em 0.09em 0; transform: translateY(-0.2em) rotate(45deg); margin: 0 0.12em 0 0.25em; }
+.lugar select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 1rem; }
+.lugar:focus-within { outline: 3px solid var(--calor); outline-offset: 4px; }
+.datos { margin: 1.1rem 0; display: flex; flex-wrap: wrap; gap: 0.75rem 1.75rem; }
+.datos dt { font-size: 0.85rem; color: var(--gris); }
+.datos dd { margin: 0; font-weight: 750; font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+button:disabled { opacity: 0.45; cursor: default; }
+#tendencia .de-donde { font-weight: 650; }
+.respuestas { display: grid; gap: 1.5rem 3rem; }
+#entender ul { padding-left: 1.1rem; display: grid; gap: 0.5rem; }
+.boton { display: inline-flex; align-items: center; font-weight: 650; color: var(--garua-clara); background: var(--tinta); border-radius: 0.3rem; min-height: 2.75rem; padding: 0 1.1rem; text-decoration: none; }
+dialog { border: 0; border-radius: 0.5rem; background: var(--garua-clara); color: var(--tinta); padding: 1rem; width: min(26rem, 94vw); max-height: 94dvh; }
+dialog::backdrop { background: rgb(18 40 45 / 0.7); }
+dialog img { display: block; width: 100%; max-height: 62dvh; object-fit: contain; }
+.acciones { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.9rem; }
+#tarjeta-nota { min-height: 1.4rem; margin-top: 0.5rem; overflow-wrap: anywhere; }
+@media (min-width: 60rem) { #tendencia, #entender, #tendencia-error { grid-column: 1 / -1; } .respuestas { grid-template-columns: 1fr 1fr; } }

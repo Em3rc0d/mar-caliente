@@ -6,6 +6,10 @@ on:
   push:
     branches: [main]
     paths: [.github/workflows/update.yml, .github/avisos.sh, pipeline/marcaliente/**]
+  workflow_run:
+    workflows: [Construir la base]
+    types: [completed]
+    branches: [main]
   schedule:
     - cron: "17 3,9,15,21 * * *"
 permissions:
@@ -29,11 +33,9 @@ jobs:
         run: gh release download base-v1 -p base-1991-2020.npz
       - name: Restaurar los datos publicados
         run: |
-          if git ls-remote --exit-code origin datos >/dev/null; then
-            git fetch -q --depth 1 origin datos && git worktree add -q datos FETCH_HEAD
-          else
-            mkdir datos && gh release download base-v1 -p events.zip && unzip -q events.zip -d datos
-          fi
+          mkdir datos
+          if git fetch -q --depth 1 origin datos:refs/datos; then git archive refs/datos | tar x -C datos; fi
+          gh release download base-v1 -p events.zip && rm -rf datos/events && unzip -qo events.zip -d datos
       - name: Buscar días nuevos
         env: {ACCEPT: "${{ inputs.accept }}"}
         run: |
@@ -42,12 +44,13 @@ jobs:
             | tee informe.json "$GITHUB_STEP_SUMMARY"
       - name: Publicar en la rama datos
         run: |
-          [ "$(jq .changed informe.json)" = true ] || exit 0
-          mkdir nuevo && cp -r datos/index.json datos/events.json datos/layers datos/events nuevo/ && cd nuevo
+          mkdir nuevo && cp -r datos/index.json datos/events.json datos/normals.json datos/layers datos/events nuevo/ && cd nuevo
           git init -q -b datos
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A && git commit -qm "Datos al $(jq -r .latest.date index.json)"
+          git add -A
+          if [ "$(git write-tree)" = "$(git -C .. rev-parse -q --verify 'refs/datos^{tree}')" ]; then echo "Sin cambios"; exit 0; fi
+          git commit -qm "Datos al $(jq -r .latest.date index.json)"
           git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" datos
       - name: Avisos
         if: always()

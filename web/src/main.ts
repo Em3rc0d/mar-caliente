@@ -1,11 +1,13 @@
 import "@fontsource-variable/archivo/wdth.css";
 import "./style.css";
 import { STOPS } from "./color";
-import { ageInDays, freshness, LayerCache, limaToday, loadIndex, type Index } from "./data";
+import { ageInDays, freshness, LayerCache, limaToday, loadIndex, loadJson, DATA, type Index } from "./data";
 import { FlatMap } from "./flatmap";
 import { Globe, type View } from "./globe";
-import { headline, longDate, nextDay, Timeline } from "./timeline";
-import { startTrend } from "./trend";
+import { drawCard } from "./card";
+import { anomalyAt, ending, facts, isPlace, pastSeries, place, PLACES, sentence, type Normals, type PlaceId } from "./places";
+import { longDate, nextDay, Timeline } from "./timeline";
+import { inYear, signed, startTrend, valueOn, type Events, type Outlook } from "./trend";
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
 const STEP_DAYS = 7, STEP_MS = 150;
@@ -26,6 +28,10 @@ function makeView(): View {
 function showFreshness(index: Index) {
   const { date } = index.latest, state = freshness(date, limaToday()), note = $("#frescura");
   note.dataset.state = state;
+  if (index.generated_at) {
+    const when = new Intl.DateTimeFormat("es-PE", { day: "numeric", month: "long", hour: "numeric", minute: "2-digit", timeZone: "America/Lima" }).format(new Date(index.generated_at));
+    $("#publicado").textContent = `Datos publicados aquí el ${when}, hora de Lima.`;
+  }
   if (state === "ok") note.textContent = `Último dato: ${longDate(date)}.`;
   if (state === "late") note.textContent = `Último dato: ${longDate(date)}. La NOAA aún no publica datos más recientes.`;
   if (state === "stale") note.textContent = `Los datos se detuvieron el ${longDate(date)}, hace ${ageInDays(date, limaToday())} días. Se actualizarán cuando la NOAA vuelva a publicar.`;
@@ -33,12 +39,60 @@ function showFreshness(index: Index) {
 
 async function start() {
   const index = await loadIndex(), { days } = index, layers = new LayerCache(), view = makeView();
-  const last = days.length - 1, button = $<HTMLButtonElement>("#recorrer");
-  let current = -1, asked = 0, playing = 0;
+  const last = days.length - 1, button = $<HTMLButtonElement>("#recorrer"), select = $<HTMLSelectElement>("#lugar");
+  const query = new URLSearchParams(location.search), still = matchMedia("(prefers-reduced-motion: reduce)").matches || query.has("quieto");
+  const wanted = days.findIndex((d) => d.date === query.get("fecha")), asks = query.get("lugar");
+  let id: PlaceId = isPlace(asks) ? asks : "paita";
+  let current = -1, asked = 0, playing = 0, normals: Normals | null = null, events: Events | null = null, setTrendPlace: ((id: PlaceId) => void) | null = null;
 
   $("#demo").hidden = !index.demo;
   showFreshness(index);
   $("#rampa").style.background = `linear-gradient(90deg, ${STOPS.filter(([v]) => v >= -4 || v === -3).map(([v, c]) => `${c} ${((v + 4) / 18) * 100}%`).join(", ")})`;
+  select.append(...PLACES.map((p) => new Option(p.name, p.id)));
+
+  const in1997 = (date: string) => {
+    const e = events && pastSeries(events[1997], id), v = e ? valueOn(e, inYear(date, 1997)) : null;
+    return v === null ? "Sin dato" : signed(v);
+  };
+
+  /** Escribe todo lo que depende del lugar y del día. */
+  function tell() {
+    if (current < 0) return;
+    const day = days[current], v = anomalyAt(day, id), f = facts(day, id, normals);
+    $("#cargando").hidden = true;
+    $("#frase").hidden = false;
+    $("#antes").textContent = `El mar frente ${place(id).to} `;
+    const words = place(id).name.split(" "), tail = document.createElement("span");
+    tail.className = "cola"; // la última palabra y la flecha no se separan
+    tail.textContent = words.pop()!;
+    $("#nombre").replaceChildren(words.length ? `${words.join(" ")} ` : "", tail);
+    $("#final").textContent = ` ${ending(v).replace(" °C", "\u00a0°C")}`;
+    document.title = `${sentence(id, v)} | Mar Caliente`;
+    $("#fecha").textContent = longDate(day.date);
+    $("#etapa").hidden = day.stage === "final";
+    $("#sst").textContent = f.sst;
+    $("#normal").textContent = f.normal;
+    $("#en1997").textContent = in1997(day.date);
+    $("#alcance").textContent = id === "norte"
+      ? "Promedio del mar entre 0° y 10° sur, la franja que usan los índices oficiales de El Niño costero. No representa toda la costa peruana."
+      : `Promedio del mar hasta 50 km ${place(id).to === "al" ? "del" : "de"} ${place(id).name}. No es la temperatura de la playa.`;
+  }
+
+  function remember() {
+    const q = new URLSearchParams({ lugar: id });
+    if (current >= 0 && current !== last) q.set("fecha", days[current].date);
+    if (query.has("quieto")) q.set("quieto", "");
+    history.replaceState(null, "", `?${q}`);
+  }
+
+  function setPlace(next: PlaceId, ms: number) {
+    id = next;
+    select.value = id;
+    view.goTo(place(id), ms);
+    timeline.setPlace(id);
+    setTrendPlace?.(id);
+    tell();
+  }
 
   async function go(i: number) {
     const ticket = ++asked, day = days[i];
@@ -48,9 +102,7 @@ async function start() {
       current = i;
       view.show(layer);
       timeline.set(i);
-      $("#titular").textContent = headline(day.nino12);
-      $("#fecha").textContent = longDate(day.date);
-      $("#etapa").hidden = day.stage === "final";
+      tell();
       $("#error").hidden = true;
     } catch {
       if (ticket !== asked) return;
@@ -68,28 +120,67 @@ async function start() {
   async function play() {
     const run = ++playing;
     button.textContent = "Detener";
-    view.flyToPeru((days.length / STEP_DAYS) * STEP_MS);
     for (let i = 0; run === playing; i = nextDay(days, i, STEP_DAYS)) {
       await Promise.all([go(i), new Promise((r) => setTimeout(r, STEP_MS))]);
       if (i === last) break;
     }
     if (run === playing) stop();
+    remember();
   }
 
-  const timeline = new Timeline($("#tiempo"), days, (i) => { stop(); void go(i); });
+  async function openCard() {
+    const day = days[current], dialog = $<HTMLDialogElement>("#tarjeta"), image = $<HTMLImageElement>("#tarjeta img");
+    const text = sentence(id, anomalyAt(day, id)), note = $("#tarjeta-nota");
+    const url = `${location.origin}${location.pathname}?lugar=${id}&fecha=${day.date}`;
+    const blob = await drawCard({ id, date: day.date, preliminary: day.stage !== "final", anomaly: anomalyAt(day, id), sst: facts(day, id, normals).sst, past: in1997(day.date), layer: await layers.get(day) });
+    const file = new File([blob], `mar-caliente-${id}-${day.date}.png`, { type: "image/png" });
+    URL.revokeObjectURL(image.src);
+    image.src = URL.createObjectURL(blob);
+    image.alt = `Tarjeta: ${text}. ${longDate(day.date)}.`;
+    note.textContent = "";
+    const download = $<HTMLAnchorElement>("#descargar"), send = $<HTMLButtonElement>("#enviar");
+    download.href = image.src;
+    download.download = file.name;
+    send.hidden = !navigator.canShare?.({ files: [file] });
+    send.onclick = () => navigator.share({ files: [file], text: `${text}. ${url}` }).catch(() => {});
+    $("#copiar").onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(url);
+        note.textContent = "Enlace copiado.";
+      } catch {
+        note.textContent = `Copia este enlace: ${url}`;
+      }
+    };
+    dialog.showModal();
+  }
+
+  const timeline = new Timeline($("#tiempo"), days, (i) => { stop(); void go(i).then(remember); });
   button.addEventListener("click", () => (button.textContent === "Detener" ? stop() : void play()));
+  select.addEventListener("change", () => { setPlace(select.value as PlaceId, still ? 0 : 900); remember(); });
   $("#acercar").addEventListener("click", () => view.zoom(0.82));
   $("#alejar").addEventListener("click", () => view.zoom(1.22));
-  void startTrend($("#tendencia"), days, index.demo);
-  document.body.classList.add("listo");
+  $("#compartir").addEventListener("click", () => openCard().catch(() => {
+    $("#error").textContent = "No se pudo crear la tarjeta. Inténtalo otra vez.";
+    $("#error").hidden = false;
+  }));
+  $("#cerrar").addEventListener("click", () => $<HTMLDialogElement>("#tarjeta").close());
 
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches || new URLSearchParams(location.search).has("quieto")) {
-    view.flyToPeru(0);
-    await go(last);
-  } else await play();
+  setPlace(id, still ? 0 : 1800);
+  document.body.classList.add("listo");
+  void loadJson<Normals>(`${DATA}normals.json`).then((n) => { normals = n; tell(); }, () => {});
+  void Promise.all([loadJson<Events>(`${DATA}events.json`), loadJson<Outlook>(`${import.meta.env.BASE_URL}content/enfen.json`)]).then(
+    ([e, outlook]) => {
+      events = e;
+      setTrendPlace = startTrend($("#tendencia"), days, e, outlook, index.demo);
+      setTrendPlace(id);
+      tell();
+    },
+  ).catch(() => ($("#tendencia-error").hidden = false));
+  await go(wanted >= 0 ? wanted : last);
+  $<HTMLButtonElement>("#compartir").disabled = current < 0;
 }
 
 start().catch(() => {
-  $("#titular").textContent = "No se pudieron cargar los datos del mar";
+  $("#cargando").textContent = "No se pudieron cargar los datos del mar";
   $("#frescura").textContent = "Revisa tu conexión y vuelve a cargar la página.";
 });

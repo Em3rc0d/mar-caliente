@@ -1,18 +1,10 @@
 import { css } from "./color";
 import type { Day } from "./data";
+import { anomalyAt, sentence, type PlaceId } from "./places";
 
 const utc = (date: string) => new Date(`${date}T12:00:00Z`);
 export const longDate = (date: string) =>
   new Intl.DateTimeFormat("es-PE", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(utc(date));
-export const degrees = (v: number) =>
-  new Intl.NumberFormat("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(Math.abs(v));
-
-export function headline(v: number): string {
-  const place = "El mar frente al norte del Perú está";
-  if (Math.abs(v) < 0.05) return `${place} como suele estar en esta fecha`;
-  return `${place} ${degrees(v)} °C más ${v > 0 ? "caliente" : "frío"} de lo normal`;
-}
-
 const offset = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
 
 /** Índice del primer día con dato a `step` días o más; el último si no hay. */
@@ -33,17 +25,14 @@ export function nearest(days: Day[], pos: number): number {
 export class Timeline {
   private input: HTMLInputElement;
   private i = 0;
+  private canvas: HTMLCanvasElement;
+  private place: PlaceId = "norte";
 
   constructor(root: HTMLElement, private days: Day[], onPick: (i: number) => void) {
     const span = offset(days[0].date, days[days.length - 1].date);
-    const canvas = root.querySelector("canvas")!;
-    canvas.width = span + 1;
-    canvas.height = 1;
-    const ctx = canvas.getContext("2d")!; // los huecos quedan transparentes y se ve el rayado de fondo
-    for (const d of days) {
-      ctx.fillStyle = css(d.nino12);
-      ctx.fillRect(offset(days[0].date, d.date), 0, 1, 1);
-    }
+    this.canvas = root.querySelector("canvas")!;
+    this.canvas.width = span + 1;
+    this.canvas.height = 1;
     const months = root.querySelector(".months")!;
     for (let m = new Date(utc(days[0].date)); m <= utc(days[days.length - 1].date); m.setUTCMonth(m.getUTCMonth() + 1, 1)) {
       const label = document.createElement("span");
@@ -61,12 +50,24 @@ export class Timeline {
     });
   }
 
+  setPlace(id: PlaceId) {
+    this.place = id;
+    const ctx = this.canvas.getContext("2d")!; // los huecos quedan transparentes y se ve el rayado de fondo
+    ctx.clearRect(0, 0, this.canvas.width, 1);
+    for (const d of this.days) {
+      const v = anomalyAt(d, id);
+      if (v === null) continue;
+      ctx.fillStyle = css(v);
+      ctx.fillRect(offset(this.days[0].date, d.date), 0, 1, 1);
+    }
+  }
+
   private pos = (i: number) => offset(this.days[0].date, this.days[i].date);
 
   set(i: number) {
     this.i = i;
     this.input.value = String(this.pos(i));
-    this.input.setAttribute("aria-valuetext", `${longDate(this.days[i].date)}: ${headline(this.days[i].nino12)}`);
+    this.input.setAttribute("aria-valuetext", `${longDate(this.days[i].date)}: ${sentence(this.place, anomalyAt(this.days[i], this.place))}`);
     this.input.style.setProperty("--at", `${(this.pos(i) / Math.max(1, Number(this.input.max))) * 100}%`);
   }
 }

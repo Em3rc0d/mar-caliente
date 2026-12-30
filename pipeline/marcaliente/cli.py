@@ -83,20 +83,39 @@ def events(base: Base, root: Path) -> dict:
     for name, (start, end) in EVENTS.items():
         folder = root / "events" / name
         folder.mkdir(parents=True, exist_ok=True)
-        frames, series = [], []  # la serie es diaria; las capas, cada 5 días
+        frames, series = [], []  # las series son diarias; las capas, cada 5 días
+        coast = {place: [] for place in grid.COAST}
         for d, sst, _ in fetch_many(day_range(start, end)):
             if sst is None:
                 series.append(None)
+                for values in coast.values():
+                    values.append(None)
                 continue
             anom = base.anomaly(sst, d)
-            series.append(round(grid.nino12(anom), 2))
+            day = summary(anom)
+            series.append(day["nino12"])
+            for place, values in coast.items():
+                values.append(day["coast"][place])
             if (d - start).days % 5:
                 continue
             (folder / f"{d}.png").write_bytes(encode(anom))
-            frames.append({"date": str(d), "layer": f"events/{name}/{d}.png", **summary(anom)})
-        out[name] = {"start": str(start), "end": str(end), "series": series, "frames": frames}
+            frames.append({"date": str(d), "layer": f"events/{name}/{d}.png", **day})
+        out[name] = {"start": str(start), "end": str(end), "series": series, "coast": coast, "frames": frames}
     write_json(root / "events.json", out)
     return {k: len(v["frames"]) for k, v in out.items()}
+
+
+def write_normals(base: Base, root: Path) -> dict:
+    """Temperatura normal por lugar y día del año: temperatura = normal + anomalía."""
+    out = {place: [] for place in ("norte", *grid.COAST)}
+    for i in range(366):
+        normal = base.normal(i)
+        out["norte"].append(round(grid.nino12(normal), 2))
+        for place, v in grid.coast_values(normal).items():
+            out[place].append(None if v is None else round(v, 2))
+    root.mkdir(parents=True, exist_ok=True)
+    write_json(root / "normals.json", out)
+    return out
 
 
 def run_update(root: Path, base: Base, now: datetime, accept) -> dict:
@@ -105,6 +124,7 @@ def run_update(root: Path, base: Base, now: datetime, accept) -> dict:
     remote = [r for ym in months_back(today, (today - start).days) for r in source.list_remote(*ym)]
     remote += source.missing_from_copy(remote, start)
     report = update(root, base, remote, now, accept=accept)
+    write_normals(base, root)
     return {**asdict(report), "changed": report.changed}
 
 

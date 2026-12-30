@@ -35,4 +35,9 @@ def curva(ini, fin, alto, centro, ancho, semilla):
     ruido = np.convolve(r.normal(0, 1, dias + 20), np.ones(21) / 21, "valid") * 1.6
     return [round(float(v), 2) for v in alto * np.exp(-((t - centro) / ancho) ** 2) - .3 + ruido]
 E = {"1982": (date(1982, 1, 1), date(1983, 8, 31), 4.2, 455, 170, 1), "1997": (date(1997, 1, 1), date(1998, 8, 31), 4.0, 350, 190, 2), "2016": (date(2016, 12, 1), date(2017, 8, 31), 2.4, 95, 45, 3)}
-(root / "events.json").write_text(json.dumps({k: {"start": str(a), "end": str(b), "series": curva(a, b, *p), "frames": []} for k, (a, b, *p) in E.items()}))
+from marcaliente.grid import COAST
+(root / "events.json").write_text(json.dumps({k: {
+    "start": str(a), "end": str(b), "series": curva(a, b, *p), "frames": [],
+    "coast": {n: curva(a, b, p[0] * (1.3 - i * .12), *p[1:3], p[3] * 10 + i) for i, n in enumerate(COAST)},
+} for k, (a, b, *p) in E.items()}))
+(root / "normals.json").write_text(json.dumps({n: [round(23 - i + 2 * float(np.cos((d - 60) / 58)), 2) for d in range(366)] for i, n in enumerate(["norte", *COAST])}))

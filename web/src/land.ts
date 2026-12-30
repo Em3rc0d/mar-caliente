@@ -5,17 +5,14 @@ import atlas from "world-atlas/countries-50m.json";
 const PERU = "604";
 export const INK = "#12282d", LAND = "#40544f", PERU_LAND = "#1d302e", BORDER = "#8fa39c";
 
-/** Tierra en proyección equirrectangular, transparente en el mar. */
-export function drawLand(width: number): HTMLCanvasElement {
-  const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = width / 2;
-  const ctx = canvas.getContext("2d")!;
-  const projection = geoEquirectangular().scale(width / (2 * Math.PI)).translate([width / 2, width / 4]);
+const topo = atlas as never as Parameters<typeof feature>[0];
+const countries = feature(topo, topo.objects.countries as never) as unknown as GeoJSON.FeatureCollection;
+
+/** Países en proyección equirrectangular, con `west` y `north` en la esquina superior izquierda. */
+export function paintLand(ctx: CanvasRenderingContext2D, pxPerDegree: number, west: number, north: number) {
+  const projection = geoEquirectangular().scale((pxPerDegree * 180) / Math.PI).translate([-west * pxPerDegree, north * pxPerDegree]);
   const path = geoPath(projection, ctx);
-  const topo = atlas as never as Parameters<typeof feature>[0];
-  const countries = feature(topo, topo.objects.countries as never) as unknown as GeoJSON.FeatureCollection;
-  ctx.lineWidth = width / 4096;
+  ctx.lineWidth = Math.max(0.35, pxPerDegree / 16);
   for (const f of countries.features) {
     ctx.beginPath();
     path(f as never);
@@ -24,5 +21,13 @@ export function drawLand(width: number): HTMLCanvasElement {
     ctx.strokeStyle = BORDER;
     ctx.stroke();
   }
+}
+
+/** Todo el planeta, transparente en el mar. */
+export function drawLand(width: number): HTMLCanvasElement {
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = width / 2;
+  paintLand(canvas.getContext("2d")!, width / 360, -180, 90);
   return canvas;
 }

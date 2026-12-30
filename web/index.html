@@ -16,8 +16,17 @@
     <main>
       <header>
         <p class="marca">Mar Caliente</p>
-        <h1 id="titular">Cargando el mar…</h1>
+        <h1 id="titular">
+          <span id="cargando">Cargando el mar…</span>
+          <span id="frase" hidden><span id="antes"></span><span class="lugar"><span id="nombre" aria-hidden="true"></span><select id="lugar" aria-label="Elige tu costa"></select></span><span id="final"></span></span>
+        </h1>
         <p class="cuando"><strong id="fecha"></strong> <span id="etapa" hidden>Dato preliminar</span></p>
+        <dl class="datos">
+          <div><dt>Temperatura del mar</dt><dd id="sst">–</dd></div>
+          <div><dt>Normal para la fecha</dt><dd id="normal">–</dd></div>
+          <div><dt>Sobre lo normal en 1997</dt><dd id="en1997">–</dd></div>
+        </dl>
+        <button id="compartir" disabled>Crear tarjeta para compartir</button>
       </header>
       <div class="escena">
         <canvas id="globo" tabindex="0" role="img" aria-label="Globo del Pacífico coloreado según cuánto se aleja el mar de su temperatura normal"></canvas>
@@ -42,13 +51,14 @@
         <p id="error" role="alert" hidden></p>
         <p id="frescura"></p>
         <p id="sin3d" hidden>Tu equipo no puede mostrar el globo, así que ves un mapa plano con los mismos datos.</p>
-        <p id="ayuda">«Normal» es el promedio de cada fecha entre 1991 y 2020. La cinta mide el mar entre 0° y 10° sur, frente a Ecuador y el norte del Perú.</p>
-        <p>Fuente: NOAA OISST v2.1. La temperatura del mar no indica por sí sola si habrá lluvias o inundaciones en tu zona.</p>
+        <p id="ayuda"><strong>Observado.</strong> <span id="alcance"></span> «Normal» es el promedio de cada fecha entre 1991 y 2020.</p>
+        <p>Fuente: NOAA OISST v2.1, satélites y boyas. <span id="publicado"></span></p>
       </section>
       <p id="tendencia-error" role="status" hidden>No se pudo cargar la comparación con otros años. Vuelve a cargar la página en un momento.</p>
       <section id="tendencia" aria-labelledby="t-titulo" hidden>
         <h2 id="t-titulo">Qué puede venir en 2027, día a día</h2>
         <p class="aviso-demo" hidden>Las líneas y cifras de temperatura son inventadas, solo para probar el diseño.</p>
+        <p class="de-donde"></p>
         <p class="intro">Nadie puede saber hoy la temperatura exacta de cada día de 2027. Aquí comparas lo que se va midiendo con lo que pasó en la misma fecha de otros años y con lo que espera el Enfen.</p>
         <div class="dia">
           <button class="antes" aria-label="Día anterior">‹</button>
@@ -58,11 +68,41 @@
         <dl class="lectura"></dl>
         <div class="grafico"></div>
         <input type="range" min="0" value="0" aria-label="Día de la comparación" />
-        <p class="nota">Grados sobre lo normal en el mar entre 0° y 10° sur, frente a Ecuador y el norte del Perú. Que un año anterior haya seguido un camino no significa que 2027 lo repita.</p>
+        <p class="nota"><strong>Análisis de Mar Caliente.</strong> Las líneas salen de los mismos datos y del mismo «normal», pero comparar no es pronosticar: que un año haya seguido un camino no significa que 2027 lo repita. Parte de la diferencia con 1982 o 1997 puede deberse a que el océano también se ha calentado a largo plazo.</p>
         <details><summary>Ver promedios por mes</summary><div class="tabla"></div></details>
-        <div class="oficial"><h3>Qué espera el Enfen</h3><p class="resumen"></p><p class="lluvia"></p><p class="fuente"></p></div>
+        <div class="oficial"><h3>Perspectiva oficial del Enfen</h3><p class="resumen"></p><p class="lluvia"></p><p class="fuente"></p></div>
+      </section>
+      <section id="entender" aria-labelledby="e-titulo">
+        <h2 id="e-titulo">Para entender El Niño</h2>
+        <div class="respuestas">
+          <div><h3>¿Qué es El Niño?</h3><p>Es un calentamiento del océano Pacífico tropical que dura varios meses y altera el clima. No ocurre todos los años ni con la misma fuerza.</p></div>
+          <div><h3>¿Costero o global?</h3><p>El global se mide en el Pacífico central. El costero se mide frente a Ecuador y el norte del Perú, y es el que vigila el Enfen. Pueden ocurrir juntos o por separado.</p></div>
+          <div><h3>¿Qué es una anomalía?</h3><p>Es la diferencia entre la temperatura de un día y la que suele haber en esa fecha. Si lo normal es 20&nbsp;°C y hoy hay 26&nbsp;°C, la anomalía es +6&nbsp;°C.</p></div>
+          <div><h3>¿Mar caliente significa inundación?</h3><p>No por sí solo. Un mar más caliente puede favorecer lluvias, pero que llueva en tu zona depende también del viento y la atmósfera. Para avisos, consulta al <a href="https://www.senamhi.gob.pe/">Senamhi</a>; en una emergencia, al <a href="https://www.gob.pe/indeci">Indeci</a>.</p></div>
+        </div>
+        <details>
+          <summary>Cómo se calcula y qué límites tiene</summary>
+          <ul>
+            <li>La NOAA combina satélites y boyas en celdas de unos 28 km. No distingue una playa de otra.</li>
+            <li>Cada puerto es el promedio del mar a 50 km o menos. Una medición en el muelle puede ser distinta.</li>
+            <li>El dato suele llegar uno o dos días después y es preliminar. Unas dos semanas más tarde lo reemplaza el definitivo.</li>
+            <li>«Normal» es nuestro cálculo con 30 años de datos y una ventana de 11 días. Otras instituciones usan otros periodos y sus cifras pueden variar.</li>
+            <li>Los días sin dato quedan vacíos. Nunca los estimamos.</li>
+          </ul>
+          <p>El código, los datos y el método están en <a href="https://github.com/Em3rc0d/mar-caliente">GitHub</a>.</p>
+        </details>
       </section>
     </main>
+    <dialog id="tarjeta" aria-label="Tarjeta para compartir">
+      <img alt="" />
+      <div class="acciones">
+        <button id="enviar" hidden>Compartir</button>
+        <a id="descargar" class="boton">Descargar imagen</a>
+        <button id="copiar">Copiar enlace</button>
+        <button id="cerrar">Cerrar</button>
+      </div>
+      <p id="tarjeta-nota" role="status"></p>
+    </dialog>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

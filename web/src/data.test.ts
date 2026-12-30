@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { ageInDays, freshness, LayerCache, limaToday, type Index } from "./data";
-import { nextDay, longDate, headline } from "./timeline";
+import { nextDay, longDate } from "./timeline";
 import { colorAt, byteToAnomaly } from "./color";
 
 const day = (date: string, layer = `layers/${date}.png`) =>
@@ -23,11 +23,6 @@ describe("huecos", () => {
   it("dice la fecha real", () => expect(longDate("2026-12-12")).toBe("12 de diciembre de 2026"));
 });
 
-describe("titular", () => {
-  it("más caliente", () => expect(headline(6.41)).toBe("El mar frente al norte del Perú está 6,4 °C más caliente de lo normal"));
-  it("más frío", () => expect(headline(-0.84)).toContain("0,8 °C más frío de lo normal"));
-  it("casi normal", () => expect(headline(0.04)).toBe("El mar frente al norte del Perú está como suele estar en esta fecha"));
-});
 
 describe("color", () => {
   it("sin dato es transparente", () => expect(colorAt(0)[3]).toBe(0));

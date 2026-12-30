@@ -206,3 +206,13 @@ def test_second_run_changes_no_bytes(tmp_path): ...   # hash del directorio idé
 - [x] Los eventos pasados guardan serie diaria; las capas siguen cada 5 días.
 - [ ] Temperatura diaria por puerto desde la DHN de la Marina (`naylamp.dhn.mil.pe/tsm_tabla.php`): Talara, Paita, Lobos de Afuera, Chimbote, Callao, San Juan, Mollendo e Ilo. Es una medición en puerto con su propio «normal»; se muestra aparte y nunca se mezcla con OISST. Pendiente: condiciones de uso.
 - [ ] Lluvia diaria y perspectiva del Senamhi. Pendiente: confirmar descarga permitida y estable.
+
+## Ampliación: producto (aprobada el 30 de diciembre)
+
+Alcance y razones en `docs/producto.md`.
+
+- [x] «Tu costa» como portada: lugar en la frase, temperatura, normal, 1997, gráfico y globo por puerto.
+- [x] Tarjeta para compartir y enlaces por lugar y fecha.
+- [x] Etiquetas Observado, Análisis de Mar Caliente y Perspectiva oficial; método y límites.
+- [x] Explicación breve de El Niño, README y licencia.
+- [ ] Prueba de 10 segundos con cinco personas de la costa.

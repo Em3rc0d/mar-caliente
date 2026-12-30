@@ -1,7 +1,8 @@
-import { DATA, limaToday, type Day } from "./data";
-import { degrees, longDate } from "./timeline";
+import { limaToday, type Day } from "./data";
+import { anomalyAt, degrees, pastSeries, place, type PlaceId } from "./places";
+import { longDate } from "./timeline";
 
-export interface EventSeries { start: string; series: (number | null)[] }
+export interface EventSeries { start: string; series: (number | null)[]; coast?: Partial<Record<string, (number | null)[]>> }
 export interface Outlook {
   number: number; year: number; date: string; url: string; summary: string; rain: string;
   phases: { from: string; to: string; label: string }[];
@@ -82,34 +83,14 @@ function monthTable(now: Point[], past: Point[][]) {
   return `<table><thead><tr><th>Mes</th><th>2026-27</th>${PAST.map((p) => `<th>${p.name}</th>`).join("")}</tr></thead><tbody>${[...rows].map(([m, s]) => `<tr><th>${month(m)}</th>${s.map((v) => `<td>${mean(v)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
 }
 
-async function json(url: string, retries = 1) {
-  try {
-    const r = await fetch(url, { cache: "no-cache" });
-    if (!r.ok) throw new Error(`${url}: ${r.status}`);
-    return await r.json();
-  } catch (error) {
-    if (!retries) throw error;
-    await new Promise((done) => setTimeout(done, 1500));
-    return json(url, retries - 1);
-  }
-}
+export type Events = Record<string, EventSeries>;
 
-/** La sección aparece solo si hay eventos pasados y perspectiva; si no, se avisa y el globo sigue solo. */
-export async function startTrend(root: HTMLElement, days: Day[], demo = false) {
-  let events: Record<string, EventSeries>, outlook: Outlook;
-  try {
-    [events, outlook] = await Promise.all([json(`${DATA}events.json`), json(`${import.meta.env.BASE_URL}content/enfen.json`)]);
-  } catch {
-    document.querySelector<HTMLElement>("#tendencia-error")!.hidden = false;
-    return;
-  }
+/** Comparación con otros años para el lugar elegido. Devuelve la función que cambia de lugar. */
+export function startTrend(root: HTMLElement, days: Day[], events: Events, outlook: Outlook, demo = false) {
   const $ = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
-  const seen = new Map(days.map((d) => [d.date, d.nino12])), today = limaToday();
-  const dates = Array.from({ length: SPAN + 1 }, (_, i) => plus(FROM, i));
-  const now = dates.map((d) => seen.get(d) ?? null);
-  const past = PAST.map((p) => dates.map((d) => valueOn(events[p.base], inYear(d, p.base))));
+  const today = limaToday(), dates = Array.from({ length: SPAN + 1 }, (_, i) => plus(FROM, i));
   const input = $<HTMLInputElement>("input"), narrow = matchMedia("(max-width: 40rem)");
-  let chart = svgChart(now, past, outlook, narrow.matches), at = 0;
+  let seen = new Map<string, number>(), now: Point[] = [], past: Point[][] = [], chart: ReturnType<typeof svgChart>, at = 0;
 
   function pick(i: number) {
     at = Math.max(0, Math.min(SPAN, i));
@@ -123,7 +104,7 @@ export async function startTrend(root: HTMLElement, days: Day[], demo = false) {
     $(".lectura").innerHTML = [
       ["actual", "2026-27", readout(date, seen, today).now],
       ...PAST.map((p, k) => [p.color, `${longDate(inYear(date, p.base)).split(" de ").at(-1)}, misma fecha`, past[k][at] === null ? "Sin dato" : signed(past[k][at]!)]),
-      ["", "Enfen espera", phase ?? (date < outlook.phases[0].from ? "Ya ocurrió" : "No lo detalla")],
+      ["", "Enfen espera*", phase ?? (date < outlook.phases[0].from ? "Ya ocurrió" : "No lo detalla")],
     ].map(([c, k, v]) => `<div><dt>${c ? `<i style="${c === "actual" ? "" : `background:${c}`}" class="${c === "actual" ? "actual" : ""}"></i>` : ""}${k}</dt><dd>${v}</dd></div>`).join("");
     const cx = chart.x(at), line = $<SVGLineElement>(".cursor");
     line.setAttribute("x1", String(cx));
@@ -150,7 +131,6 @@ export async function startTrend(root: HTMLElement, days: Day[], demo = false) {
   box.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse" || e.buttons) follow(e); });
   narrow.addEventListener("change", draw);
 
-  $(".tabla").innerHTML = monthTable(now, past);
   $(".resumen").textContent = outlook.summary;
   $(".lluvia").textContent = outlook.rain;
   const link = document.createElement("a");
@@ -158,7 +138,19 @@ export async function startTrend(root: HTMLElement, days: Day[], demo = false) {
   link.textContent = `Comunicado Enfen N° ${outlook.number}-${outlook.year}`;
   $(".fuente").append(link, `, del ${longDate(outlook.date)}. Para avisos de lluvia consulta al Senamhi, y para emergencias, al Indeci.`);
   at = Math.max(0, Math.min(SPAN, gap(FROM, days[days.length - 1].date))); // abre en el último día medido
-  draw();
   $(".aviso-demo").hidden = !demo;
   root.hidden = false;
+
+  return (id: PlaceId) => {
+    seen = new Map(days.flatMap((d) => { const v = anomalyAt(d, id); return v === null ? [] : [[d.date, v] as const]; }));
+    now = dates.map((d) => seen.get(d) ?? null);
+    past = PAST.map((p) => {
+      const e = pastSeries(events[p.base], id);
+      return dates.map((d) => (e ? valueOn(e, inYear(d, p.base)) : null));
+    });
+    const scope = id === "norte" ? "" : " *El Enfen se refiere al mar entre 0° y 10° sur, no solo a este puerto.";
+    $(".de-donde").textContent = `Mar frente ${place(id).to} ${place(id).name}. Grados sobre lo normal.${scope}`;
+    $(".tabla").innerHTML = monthTable(now, past);
+    draw();
+  };
 }

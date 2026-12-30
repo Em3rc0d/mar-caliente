@@ -28,6 +28,7 @@ def test_pipeline_end_to_end(monkeypatch, nc, tmp_path):
     out = cli.run_update(tmp_path, base, NOW, frozenset())
     assert out["changed"] and len(out["added"]) == 9 and out["latest_age_days"] == 2
     idx = json.loads((tmp_path / "index.json").read_text())
+    assert (tmp_path / "normals.json").exists()
     assert idx["missing"] == ["2026-01-06"] and idx["days"][0]["coast"]["paita"] == 3.0
     assert not cli.run_update(tmp_path, base, NOW + timedelta(hours=6), frozenset())["changed"]
 
@@ -45,6 +46,7 @@ def test_events_have_daily_series_and_five_day_layers(monkeypatch, tmp_path):
     ev = json.loads((tmp_path / "events.json").read_text())["1982"]
     assert [f["date"] for f in ev["frames"]] == ["1982-01-01", "1982-01-11"]
     assert ev["series"] == [4.0] * 5 + [None] + [4.0] * 5
+    assert ev["coast"]["paita"] == [4.0] * 5 + [None] + [4.0] * 5
     assert (tmp_path / ev["frames"][0]["layer"]).exists()
 
 
@@ -90,3 +92,12 @@ def test_requests_identify_the_project(monkeypatch):
     monkeypatch.setattr(source.requests, "get", lambda url, **k: seen.update(k) or R())
     source._get("https://ejemplo")
     assert "mar-caliente" in seen["headers"]["User-Agent"]
+
+
+def test_normals_let_the_web_show_real_temperature(tmp_path):
+    table = np.full((366, 240, 680), 2000, "i2")
+    table[59] = 2150
+    out = cli.write_normals(Base(table, 0.5), tmp_path)
+    data = json.loads((tmp_path / "normals.json").read_text())
+    assert set(data) == {"norte", "tumbes", "paita", "chimbote", "callao", "pisco", "ilo"} == set(out)
+    assert len(data["paita"]) == 366 and data["paita"][58:61] == [20.0, 21.5, 20.0]

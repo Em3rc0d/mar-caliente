@@ -10,6 +10,7 @@ export interface Index {
   latest: { date: string; stage: Stage };
   missing: string[];
   days: Day[];
+  generated_at?: string;
   demo?: boolean;
 }
 
@@ -34,6 +35,19 @@ export async function loadIndex(): Promise<Index> {
   const index = (await r.json()) as Index;
   if (!index.days.length) throw new Error("index.json no tiene días");
   return index;
+}
+
+/** JSON complementario: un reintento y luego falla. */
+export async function loadJson<T>(url: string, retries = 1): Promise<T> {
+  try {
+    const r = await fetch(url, { cache: "no-cache" });
+    if (!r.ok) throw new Error(`${url}: ${r.status}`);
+    return (await r.json()) as T;
+  } catch (error) {
+    if (!retries) throw error;
+    await new Promise((done) => setTimeout(done, 1500));
+    return loadJson<T>(url, retries - 1);
+  }
 }
 
 export async function readLayer(layer: string): Promise<ImageBitmap> {

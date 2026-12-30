@@ -43,7 +43,7 @@ test("el teclado cruza un hueco y dice la fecha real", async ({ page }) => {
 test("si faltan los datos, la página dice qué hacer", async ({ page }) => {
   await page.route("**/index.json", (r) => r.abort());
   await page.goto("/");
-  await expect(page.locator("#titular")).toHaveText("No se pudieron cargar los datos del mar");
+  await expect(page.locator("#titular")).toContainText("No se pudieron cargar los datos del mar");
 });
 
 test("2027 se recorre día a día sin inventar cifras", async ({ page }) => {
@@ -70,4 +70,40 @@ test("si la comparación falla una vez, se reintenta; si sigue fallando, lo dice
   await page.route("**/events.json", (r) => r.abort());
   await page.reload();
   await expect(page.locator("#tendencia-error")).toContainText("Vuelve a cargar la página", { timeout: 8000 });
+});
+
+test("elegir mi costa cambia frase, datos, gráfico y enlace", async ({ page }) => {
+  await page.goto("/?quieto");
+  await expect(page.locator("#nombre")).toHaveText("Paita");
+  await expect(page.locator("#sst")).toHaveText(/^\d+,\d °C$/);
+  await expect(page.locator("#en1997")).toHaveText(/°C$/);
+  await page.getByLabel("Elige tu costa").selectOption("callao");
+  await expect(page.locator("#antes")).toHaveText("El mar frente al ");
+  await expect(page.locator("#tendencia .de-donde")).toContainText("frente al Callao");
+  await expect(page).toHaveURL(/lugar=callao/);
+  await page.getByLabel("Elige tu costa").selectOption("norte");
+  await expect(page.locator("#alcance")).toContainText("No representa toda la costa peruana");
+  expect(await noOverflow(page)).toBe(true);
+});
+
+test("un enlace abre el mismo lugar y la misma fecha", async ({ page }) => {
+  await page.goto("/?quieto&lugar=ilo&fecha=2026-07-01");
+  await expect(page.locator("#nombre")).toHaveText("Ilo");
+  await expect(page.locator("#fecha")).toHaveText("1 de julio de 2026");
+  await page.goto("/?quieto&lugar=inventado&fecha=2050-01-01");
+  await expect(page.locator("#nombre")).toHaveText("Paita");
+  await expect(page.locator("#fecha")).toHaveText("21 de diciembre de 2026");
+});
+
+test("la tarjeta se crea y se puede descargar", async ({ page }) => {
+  await page.goto("/?quieto&lugar=chimbote");
+  await expect(page.locator("#en1997")).toHaveText(/°C$/);
+  await page.getByRole("button", { name: "Crear tarjeta para compartir" }).click();
+  const img = page.locator("#tarjeta img");
+  await expect(img).toBeVisible();
+  await expect(img).toHaveAttribute("alt", /frente a Chimbote.*21 de diciembre/);
+  expect(await img.evaluate((i: HTMLImageElement) => [i.naturalWidth, i.naturalHeight])).toEqual([1080, 1350]);
+  const download = page.waitForEvent("download");
+  await page.getByText("Descargar imagen").click();
+  expect((await download).suggestedFilename()).toBe("mar-caliente-chimbote-2026-12-21.png");
 });

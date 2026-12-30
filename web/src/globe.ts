@@ -4,12 +4,12 @@ import { drawLand } from "./land";
 
 export interface View {
   show(layer: ImageBitmap): void;
-  flyToPeru(ms: number): void;
+  goTo(place: { lat: number; lon: number }, ms: number): void;
   zoom(factor: number): void;
   dispose(): void;
 }
 
-const PACIFIC = { lon: -140, lat: 0 }, PERU = { lon: -86, lat: -8 };
+const PACIFIC = { lon: -140, lat: 0 };
 const FAR = 3.7, NEAR = 1.75, HOME = 2.75;
 
 const vertexShader = `varying vec2 vUv; varying vec3 vN; varying vec3 vP;
@@ -40,6 +40,11 @@ void main() {
   gl_FragColor = vec4(mix(color, vec3(.77, .82, .82), pow(rim, 3.5) * .85), 1.);
 }`;
 
+function onSphere(lonDeg: number, latDeg: number, r: number) {
+  const lon = THREE.MathUtils.degToRad(lonDeg), lat = THREE.MathUtils.degToRad(latDeg);
+  return new THREE.Vector3(Math.cos(lat) * Math.cos(lon), Math.sin(lat), -Math.cos(lat) * Math.sin(lon)).multiplyScalar(r);
+}
+
 const ease = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 
 export class Globe implements View {
@@ -48,6 +53,11 @@ export class Globe implements View {
   private camera = new THREE.PerspectiveCamera(38, 1, 0.1, 10);
   private material: THREE.ShaderMaterial;
   private at = { ...PACIFIC, r: FAR };
+  private target = { ...PACIFIC };
+  private marker = new THREE.Mesh(
+    new THREE.RingGeometry(0.016, 0.026, 40),
+    new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide }),
+  );
   private flight: { from: { lon: number; lat: number; r: number }; start: number; ms: number } | null = null;
   private frame = 0;
   private observer: ResizeObserver;
@@ -67,7 +77,7 @@ export class Globe implements View {
       vertexShader, fragmentShader,
       uniforms: { data: { value: null }, lut: { value: lut }, land: { value: land }, ready: { value: 0 } },
     });
-    this.scene.add(new THREE.Mesh(new THREE.SphereGeometry(1, 128, 96), this.material));
+    this.scene.add(new THREE.Mesh(new THREE.SphereGeometry(1, 128, 96), this.material), this.marker);
     this.observer = new ResizeObserver(() => this.resize());
     this.observer.observe(canvas);
     this.listen();
@@ -85,9 +95,12 @@ export class Globe implements View {
     this.draw();
   }
 
-  flyToPeru(ms: number) {
+  goTo(place: { lat: number; lon: number }, ms: number) {
+    this.target = { lon: place.lon - 7, lat: place.lat * 0.8 }; // deja ver el mar, no solo el puerto
+    this.marker.position.copy(onSphere(place.lon, place.lat, 1.004));
+    this.marker.lookAt(this.marker.position.clone().multiplyScalar(2));
     if (!ms) {
-      Object.assign(this.at, PERU, { r: HOME });
+      Object.assign(this.at, this.target, { r: HOME });
       return this.draw();
     }
     this.flight = { from: { ...this.at }, start: performance.now(), ms };
@@ -149,13 +162,12 @@ export class Globe implements View {
     this.frame = requestAnimationFrame((now) => {
       if (this.flight) {
         const { from, start, ms } = this.flight, t = Math.max(0, Math.min(1, (now - start) / ms)), k = ease(t);
-        this.at.lon = from.lon + (PERU.lon - from.lon) * k;
-        this.at.lat = from.lat + (PERU.lat - from.lat) * k;
+        this.at.lon = from.lon + (this.target.lon - from.lon) * k;
+        this.at.lat = from.lat + (this.target.lat - from.lat) * k;
         this.at.r = from.r + (HOME - from.r) * k;
         if (t === 1) this.flight = null;
       }
-      const lon = THREE.MathUtils.degToRad(this.at.lon), lat = THREE.MathUtils.degToRad(this.at.lat);
-      this.camera.position.set(Math.cos(lat) * Math.cos(lon), Math.sin(lat), -Math.cos(lat) * Math.sin(lon)).multiplyScalar(this.at.r);
+      this.camera.position.copy(onSphere(this.at.lon, this.at.lat, this.at.r));
       this.camera.lookAt(0, 0, 0);
       this.renderer.render(this.scene, this.camera);
       if (this.flight) this.draw();
