@@ -51,6 +51,7 @@ async function start() {
   select.append(...PLACES.map((p) => new Option(p.name, p.id)));
 
   const in1997 = (date: string) => {
+    if (!events) return "–"; // aún cargando: no es lo mismo que no tener dato
     const e = events && pastSeries(events[1997], id), v = e ? valueOn(e, inYear(date, 1997)) : null;
     return v === null ? "Sin dato" : signed(v);
   };
@@ -70,8 +71,8 @@ async function start() {
     document.title = `${sentence(id, v)} | Mar Caliente`;
     $("#fecha").textContent = longDate(day.date);
     $("#etapa").hidden = day.stage === "final";
-    $("#sst").textContent = f.sst;
-    $("#normal").textContent = f.normal;
+    $("#sst").textContent = normals ? f.sst : "–";
+    $("#normal").textContent = normals ? f.normal : "–";
     $("#en1997").textContent = in1997(day.date);
     $("#alcance").textContent = id === "norte"
       ? "Promedio del mar entre 0° y 10° sur, la franja que usan los índices oficiales de El Niño costero. No representa toda la costa peruana."

@@ -70,7 +70,7 @@ export async function drawCard(d: CardData): Promise<Blob> {
 
   ctx.fillStyle = INK;
   const facts: [string, string][] = [["Temperatura del mar", d.sst], ["Sobre lo normal en 1997", d.past]];
-  facts.filter(([, value]) => value !== "Sin dato").forEach(([label, value], i) => {
+  facts.filter(([, value]) => value !== "Sin dato" && value !== "–").forEach(([label, value], i) => {
     const x = M + i * 480;
     ctx.font = `500 28px ${FONT}`;
     ctx.fillText(label, x, H - 160);
