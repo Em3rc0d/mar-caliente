@@ -1,10 +1,10 @@
-"""OISST v2.1 de la NOAA: listar, descargar y abrir, con dos respaldos."""
+"""OISST v2.1 de la NOAA: listar, descargar y abrir, con ERDDAP como respaldo."""
 import hashlib
 import re
 import threading
 import time
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 from typing import Literal
 from xml.etree import ElementTree
 
@@ -15,8 +15,8 @@ import requests
 from .grid import LATS, LONS, SHAPE
 
 S3 = "https://noaa-cdr-sea-surface-temp-optimum-interpolation-pds.s3.amazonaws.com/"
-NCEI = "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/"
 ERDDAP = "https://coastwatch.pfeg.noaa.gov/erddap/griddap/"
+DATASETS = {"preliminary": "ncdcOisst21NrtAgg", "final": "ncdcOisst21Agg"}
 RETRY_WAITS = (2, 8, 30)
 _HDF5 = threading.Lock()  # la biblioteca HDF5 no admite hilos a la vez
 _NAME = re.compile(r"oisst-avhrr-v02r01\.(\d{4})(\d\d)(\d\d)(_preliminary)?\.nc$")
@@ -76,6 +76,21 @@ def list_remote(year: int, month: int) -> list[Remote]:
     return parse_listing(_get(url).decode())
 
 
+def missing_from_copy(have: list[Remote], start: date) -> list[Remote]:
+    """Días que ERDDAP ya tiene y la copia pública todavía no."""
+    known, extra = {(r.date, r.stage) for r in have}, []
+    for stage, dataset in DATASETS.items():
+        try:
+            last = date.fromisoformat(_get(f"{ERDDAP}{dataset}.csv?time%5B(last)%5D").decode().split()[-1][:10])
+        except (OSError, ValueError, IndexError):
+            continue  # la copia pública basta; se reintenta en la próxima corrida
+        for i in range((last - start).days + 1):
+            d = start + timedelta(days=i)
+            if (d, stage) not in known:
+                extra.append(Remote(d, stage, key_for(d, stage), ""))
+    return extra
+
+
 def open_sst(raw: bytes, expected: date) -> np.ndarray:
     """SST recortada a la región; tierra = NaN."""
     if not raw.startswith((b"\x89HDF", b"CDF")):
@@ -101,10 +116,8 @@ def open_sst(raw: bytes, expected: date) -> np.ndarray:
 
 
 def _urls(r: Remote):
-    name = r.key.rsplit("/", 1)[-1]
     yield "s3", S3 + r.key
-    yield "ncei", f"{NCEI}{r.date:%Y%m}/{name}"
-    dataset = "ncdcOisst21NrtAgg" if r.stage == "preliminary" else "ncdcOisst21Agg"
+    dataset = DATASETS[r.stage]
     yield "erddap", (
         f"{ERDDAP}{dataset}.nc?sst%5B({r.date}T12:00:00Z)%5D%5B(0.0)%5D"
         f"%5B({LATS[0]}):({LATS[-1]})%5D%5B({LONS[0]}):({LONS[-1]})%5D")

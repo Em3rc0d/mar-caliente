@@ -64,6 +64,8 @@ def climatology(out: Path) -> dict:
             missing.append(str(d))
         else:
             acc.add(d, sst)
+        if d.month == d.day == 1:
+            print("procesando", d.year, file=sys.stderr, flush=True)
     base = Base(acc.finish(), acc.max_jump())
     base.save(out)
     return {"dias": len(acc.nino12), "faltantes": missing, "salto_maximo": round(base.max_jump, 3)}
@@ -101,6 +103,7 @@ def run_update(root: Path, base: Base, now: datetime, accept) -> dict:
     today = now.date()
     start = window_start(Store(root).days)
     remote = [r for ym in months_back(today, (today - start).days) for r in source.list_remote(*ym)]
+    remote += source.missing_from_copy(remote, start)
     report = update(root, base, remote, now, accept=accept)
     return {**asdict(report), "changed": report.changed}
 

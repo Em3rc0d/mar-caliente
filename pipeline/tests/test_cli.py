@@ -17,6 +17,8 @@ def test_pipeline_end_to_end(monkeypatch, nc, tmp_path):
     sea = np.full((720, 1440), 23.0)
 
     def get(url):
+        if "erddap" in url:
+            raise OSError("caido")
         if "list-type" in url:
             return xml.encode()
         return nc(datetime.strptime(url.split("v02r01.")[1][:8], "%Y%m%d").date(), sea)

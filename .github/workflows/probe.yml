@@ -1,9 +1,6 @@
 name: Revisar la fuente
 on:
   workflow_dispatch:
-  push:
-    branches: [construccion]
-    paths: [.github/workflows/probe.yml]
 permissions:
   contents: write
 jobs:
@@ -21,7 +18,6 @@ jobs:
           mkdir -p "$RUNNER_TEMP/informe"
           set -o pipefail
           python -m marcaliente.cli probe 2>&1 | tee "$RUNNER_TEMP/informe/probe.json" "$GITHUB_STEP_SUMMARY"
-          python tools/diag.py 2>&1 | tee "$RUNNER_TEMP/informe/diag.txt"
       - name: Guardar el informe en la rama informes
         if: always()
         run: |

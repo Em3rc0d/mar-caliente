@@ -55,14 +55,12 @@ def test_fallback_order(monkeypatch, nc):
         seen.append(url)
         if "erddap" in url:
             return raw
-        if "ncei" in url:
-            return b"<html>mantenimiento</html>"
         raise OSError("caido")
 
     monkeypatch.setattr(source, "_get", get)
     sst, origin, sha = source.fetch(Remote(D1, "preliminary", "data/v2.1/avhrr/202612/x.nc", "b"))
     assert origin == "erddap" and len(sha) == 64 and sst.shape == (240, 680)
-    assert ["s3" in seen[0], "ncei" in seen[1], "NrtAgg" in seen[2]] == [True] * 3
+    assert len(seen) == 2 and "s3" in seen[0] and "NrtAgg" in seen[1]
 
 
 def test_all_origins_down_raises(monkeypatch):
@@ -71,3 +69,35 @@ def test_all_origins_down_raises(monkeypatch):
     monkeypatch.setattr(source, "_get", get)
     with pytest.raises(BadFile, match="ningún origen"):
         source.fetch(Remote(D1, "final", "k.nc", ""))
+
+
+def test_erddap_fills_days_the_public_copy_lacks(monkeypatch):
+    csv = {"ncdcOisst21NrtAgg": "2026-12-28", "ncdcOisst21Agg": "2026-12-13"}
+    monkeypatch.setattr(source, "_get", lambda url: next(
+        f"time\nUTC\n{d}T12:00:00Z\n".encode() for k, d in csv.items() if f"/{k}.csv" in url))
+    have = [Remote(date(2026, 12, d), "preliminary", "k", "") for d in range(8, 22)]
+    extra = source.missing_from_copy(have, date(2026, 12, 8))
+    got = {(r.date.day, r.stage) for r in extra}
+    assert {(d, "preliminary") for d in range(22, 29)} <= got
+    assert {(d, "final") for d in range(8, 14)} <= got and len(got) == 13
+
+
+def test_erddap_down_is_not_fatal(monkeypatch):
+    def get(url):
+        raise OSError("caido")
+    monkeypatch.setattr(source, "_get", get)
+    assert source.missing_from_copy([], date(2026, 12, 8)) == []
+
+
+def test_reads_erddap_layout(tmp_path):
+    """ERDDAP nombra latitude/longitude, cuenta segundos y entrega solo la región."""
+    import netCDF4
+    from marcaliente.grid import LATS, LONS
+    p = tmp_path / "e.nc"
+    with netCDF4.Dataset(p, "w", format="NETCDF3_CLASSIC") as ds:
+        for n, v in (("time", [1796126400.0]), ("zlev", [0.0]), ("latitude", LATS), ("longitude", LONS)):
+            ds.createDimension(n, len(v))
+            ds.createVariable(n, "f8", (n,))[:] = v
+        ds["time"].units = "seconds since 1970-01-01T00:00:00Z"
+        ds.createVariable("sst", "f4", ("time", "zlev", "latitude", "longitude"), fill_value=-9.99)[:] = 21
+    assert open_sst(p.read_bytes(), D1).mean() == pytest.approx(21)
