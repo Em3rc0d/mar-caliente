@@ -1,0 +1,47 @@
+# Construye la web con los datos vigentes en la rama «sitio». Cloudflare Pages publica esa rama.
+name: Publicar la web
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["web/**", .github/workflows/publish.yml]
+  workflow_run:
+    workflows: [Actualizar datos]
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: write
+concurrency: {group: sitio, cancel-in-progress: false}
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - name: Ver si hay algo nuevo
+        id: ver
+        run: |
+          git fetch -q --depth 1 origin datos:refs/datos
+          version="$(git rev-parse HEAD:web) $(git rev-parse refs/datos^{tree})"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          anterior=""
+          if git fetch -q --depth 1 origin sitio:refs/sitio 2>/dev/null; then anterior=$(git show refs/sitio:version.txt); fi
+          [ "$version" = "$anterior" ] && echo "nuevo=false" >> "$GITHUB_OUTPUT" || echo "nuevo=true" >> "$GITHUB_OUTPUT"
+      - if: steps.ver.outputs.nuevo == 'true'
+        uses: actions/setup-node@v4
+        with: {node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json}
+      - if: steps.ver.outputs.nuevo == 'true'
+        name: Construir y dejar en la rama sitio
+        env: {VERSION: "${{ steps.ver.outputs.version }}"}
+        run: |
+          mkdir -p web/public/datos && git archive refs/datos | tar x -C web/public/datos
+          cd web && npm ci && npm test && npm run build
+          jq -e '(.demo // false) == false and (.days | length) > 300' dist/datos/index.json
+          [ "$(find dist -type f | wc -l)" -lt 20000 ]
+          cd dist && echo "$VERSION" > version.txt
+          git init -q -b sitio
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Sitio con datos al $(jq -r .latest.date datos/index.json)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" sitio
