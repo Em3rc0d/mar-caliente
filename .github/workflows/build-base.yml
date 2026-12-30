@@ -2,9 +2,6 @@
 name: Construir la base
 on:
   workflow_dispatch:
-  push:
-    branches: [construccion]
-    paths: [.github/workflows/build-base.yml]
 permissions:
   contents: write
 concurrency: {group: base}

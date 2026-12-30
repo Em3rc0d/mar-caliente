@@ -4,7 +4,7 @@ on:
     inputs:
       accept: {description: "Día rechazado que se acepta a mano (AAAA-MM-DD)", required: false}
   push:
-    branches: [construccion]
+    branches: [main]
     paths: [.github/workflows/update.yml, .github/avisos.sh, pipeline/marcaliente/**]
   schedule:
     - cron: "17 3,9,15,21 * * *"

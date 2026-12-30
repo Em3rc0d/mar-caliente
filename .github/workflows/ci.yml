@@ -16,3 +16,17 @@ jobs:
         with: {python-version: "3.13", cache: pip, cache-dependency-path: pipeline/pyproject.toml}
       - run: pip install -e ".[dev]"
       - run: pytest -q
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults: {run: {working-directory: web}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13", cache: pip, cache-dependency-path: pipeline/pyproject.toml}
+      - run: pip install ../pipeline && npm ci
+      - run: npm test
+      - run: python scripts/datos_de_prueba.py && npm run build
+      - run: npx playwright install --with-deps chromium-headless-shell && npm run e2e
