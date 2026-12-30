@@ -10,7 +10,7 @@
   line-height: 1.45;
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: linear-gradient(var(--garua-clara), var(--garua) 60%); min-height: 100dvh; }
+body { overflow-x: clip; margin: 0; background: linear-gradient(var(--garua-clara), var(--garua) 60%); min-height: 100dvh; }
 p { margin: 0; }
 [hidden] { display: none !important; }
 :focus-visible { outline: 3px solid var(--calor); outline-offset: 3px; }
@@ -169,15 +169,31 @@ dialog img { display: block; width: 100%; max-height: 62dvh; object-fit: contain
 .aciertos { margin: 0; display: grid; gap: 1.25rem 3rem; } .aciertos dt { color: var(--gris); font-size: 0.9rem; } .aciertos dd { margin: 0; font-weight: 750; font-size: 1.35rem; }
 @media (min-width: 40rem) { .aciertos { grid-template-columns: 1fr 1fr; } }
 
-/* La página es una sola historia: cada parte termina con el paso a la siguiente. */
 .capitulo { min-width: 0; scroll-margin-top: 0; }
 .capitulo > section, .capitulo > [role="status"] { margin-top: 2.5rem; }
-.sigue a { display: inline-block; font-size: clamp(1.15rem, 4.2vw, 1.5rem); font-weight: 720; line-height: 1.25; max-width: 30ch; padding: 0.6rem 0 0.6rem 1rem; border-left: 5px solid var(--calor); text-decoration: none; }
-.sigue a::after { content: ""; display: inline-block; width: 0.4em; height: 0.4em; border: solid var(--calor); border-width: 0 0.14em 0.14em 0; transform: translateY(-0.2em) rotate(45deg); margin-left: 0.55em; }
-.sigue a:hover { text-decoration: underline; }
 .capitulo > .oficial { margin-bottom: 2.5rem; }
 .precedente { font-size: 1.15rem; font-weight: 650; }
 .precedente:empty { display: none; }
 .avisar { justify-self: start; margin-top: 0.5rem; }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
-@media (min-width: 60rem) { .capitulo, main > .sigue { grid-column: 1 / -1; } }
+@media (min-width: 60rem) { .capitulo { grid-column: 1 / -1; } }
+
+/* El viaje: un mundo en 3D fijo detrás y las tarjetas pasan encima. */
+#viaje { position: relative; min-width: 0; margin: 2rem calc(50% - 50vw) 0; }
+.mundo { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.mundo canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 0.6s; }
+.lista .mundo canvas { opacity: 1; }
+.cuenta { position: absolute; top: 4.5svh; left: 1.25rem; right: 1.25rem; display: grid; transition: opacity 0.3s; }
+.cuenta strong { font-weight: 800; font-stretch: 112%; font-size: clamp(3rem, 15vw, 6.5rem); line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.cuenta span { font-weight: 650; margin-top: 0.3rem; } .cuenta.fuera { opacity: 0; }
+.escenas { position: relative; margin-top: -100vh; margin-top: -100svh; pointer-events: none; }
+.escena3d { height: 175svh; padding: 0 1.25rem; } .escena3d:first-child { height: 380svh; } .escena3d:nth-child(5) { height: 230svh; }
+.tarjeta3d { position: sticky; top: 63svh; display: grid; gap: 0.45rem; background: rgb(221 229 228 / 0.93); border-radius: 0.4rem; padding: 1rem 1.1rem 1.1rem; max-width: 27rem; pointer-events: auto; }
+.tarjeta3d h3 { font-size: clamp(1.3rem, 5.6vw, 1.9rem); font-weight: 780; font-stretch: 108%; line-height: 1.12; margin: 0; text-wrap: balance; }
+.origen { font-size: 0.8rem; font-weight: 650; color: var(--gris); } .hora3d { font-weight: 720; font-variant-numeric: tabular-nums; }
+.tarjeta3d .tapar { justify-self: start; background: var(--calor); }
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#cap-camino { display: none; } .sin-viaje #cap-camino { display: block; } .sin-viaje #viaje { display: none; }
+.respaldo { margin-top: 2.5rem; } details.capitulo { border-top: 2px solid var(--tinta); margin-top: 1rem; } details.capitulo > summary { font-size: 1.25rem; font-weight: 720; padding-block: 0.9rem; }
+details.capitulo > section { border-top: 0; margin-top: 0; padding-top: 0.5rem; }
+@media (min-width: 60rem) { #viaje, .respaldo { grid-column: 1 / -1; } .escena3d { padding: 0 3rem; } .tarjeta3d { top: 38svh; max-width: 25rem; padding: 1.4rem 1.5rem 1.5rem; } .cuenta { left: 3rem; top: 9svh; } }

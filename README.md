@@ -9,7 +9,7 @@
 ## Qué puedes hacer
 - Elegir tu costa y ver la temperatura, lo normal para la fecha y la diferencia con 1997.
 - Recorrer 2026 en un globo 3D, o en un mapa plano si tu equipo no tiene 3D.
-- Ver «Del mar a tu casa»: una animación de cómo el mar caliente puede terminar en lluvia y en zancudos.
+- Bajar por una historia en 3D de siete escenas: el año, el calor en relieve, el vapor, la nube, la lluvia real, 2027 y tu casa.
 - Ver por dónde se movió la lluvia en los últimos tres días.
 - Mirar qué esperan los modelos para 2027 y cuánto se equivocaron antes.
 - Comparar cada día con 1982-83, 1997-98 y 2016-17, junto a la perspectiva oficial del Enfen.
@@ -38,6 +38,7 @@ El proceso está programado cuatro veces al día (la activación por horario sig
 - **«Normal» propio.** Promedio 1991-2020 por celda y día del año con ventana de 11 días, calculado con 10 958 archivos.
 - **Control externo.** El promedio Niño 1+2 se compara con el índice semanal del CPC. En las cuatro semanas de diciembre de 2026 revisadas, la mayor diferencia fue de 0,08 °C.
 - **Pronósticos con su historial.** En 101 pronósticos hechos tres meses antes, los modelos fallaron 0,6 °C en meses comunes y 1,2 °C con el mar muy caliente, siempre por debajo (17 de 17, en solo dos eventos). [Detalle](docs/referencias.md).
+- **Un solo mundo 3D.** La cámara viaja sobre la misma esfera, del Pacífico entero a un balde. Cada escena dice si muestra datos reales, un pronóstico o un esquema; la cordillera, las nubes y la casa son dibujo. Sin WebGL, una animación en 2D cuenta lo mismo.
 - **Fuentes separadas.** Si la lluvia o el pronóstico fallan, se conserva lo anterior y el mar se publica igual.
 - **Trazabilidad.** Cada día guarda su archivo de origen y su huella SHA-256.
 - **Costo cero.** Sin servidores ni base de datos: archivos estáticos y planes gratuitos.

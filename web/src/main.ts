@@ -10,6 +10,7 @@ import { longDate, nextDay, Timeline } from "./timeline";
 import { startForecast, type Forecast } from "./forecast";
 import { startRain } from "./rain";
 import { startStory } from "./story";
+import { startJourney } from "./viaje";
 import { inYear, showOutlook, signed, startTrend, type Events, type Outlook } from "./trend";
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
@@ -47,7 +48,15 @@ async function start() {
   const wanted = days.findIndex((d) => d.date === query.get("fecha")), asks = query.get("lugar");
   let id: PlaceId = isPlace(asks) ? asks : "paita";
   let current = -1, asked = 0, playing = 0, normals: Normals | null = null, events: Events | null = null, setTrendPlace: ((id: PlaceId) => void) | null = null, setRainPlace: ((id: PlaceId) => void) | null = null;
-  const tellStory = startStory($("#camino"), still);
+  // Con WebGL la historia es el viaje en 3D; sin él, la escena dibujada cuenta lo mismo.
+  let journey: ReturnType<typeof startJourney> | null = null, tellStory: ReturnType<typeof startStory> = () => {};
+  try {
+    if (view instanceof FlatMap) throw new Error("sin WebGL");
+    journey = startJourney($("#viaje"), days, (d) => layers.get(d), still);
+  } catch {
+    document.body.classList.add("sin-viaje");
+    tellStory = startStory($("#camino"), still);
+  }
 
   $("#demo").hidden = !index.demo;
   showFreshness(index);
@@ -96,6 +105,7 @@ async function start() {
     select.value = id;
     view.goTo(place(id), ms);
     timeline.setPlace(id);
+    journey?.setPlace(id);
     setTrendPlace?.(id);
     setRainPlace?.(id);
     tell();
@@ -187,6 +197,7 @@ async function start() {
   ).catch(() => ($("#tendencia-error").hidden = false));
   void loadJson<Forecast>(`${DATA}forecast.json`).then((f) => {
     startForecast($("#pronostico"), f, outlook, still, index.demo);
+    journey?.setForecast(f);
   })
     .catch(() => ($("#pronostico-error").hidden = false));
   // La hoja de lluvia pesa medio mega: se pide solo cuando la persona se acerca a esa parte.
