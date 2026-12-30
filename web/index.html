@@ -29,16 +29,32 @@
         </div>
         <div class="months" aria-hidden="true"></div>
         <div class="controles">
-          <button id="recorrer">Recorrer 2026</button>
+          <button id="recorrer">Recorrer el evento</button>
           <div class="leyenda">
             <div id="rampa"></div>
-            <div class="marcas"><span style="left:0">−4</span><span style="left:28.6%">normal</span><span style="left:57.1%">+4</span><span style="left:100%">+10 °C</span></div>
+            <div class="marcas"><span style="left:0">−4</span><span style="left:22.2%">normal</span><span style="left:55.6%">+6</span><span style="left:100%">+14 °C</span></div>
           </div>
         </div>
         <p id="error" role="alert" hidden></p>
         <p id="frescura"></p>
         <p id="ayuda">«Normal» es el promedio de cada fecha entre 1991 y 2020. La cinta mide el mar entre 0° y 10° sur, frente a Ecuador y el norte del Perú.</p>
         <p>Fuente: NOAA OISST v2.1. La temperatura del mar no indica por sí sola si habrá lluvias o inundaciones en tu zona.</p>
+      </section>
+      <section id="tendencia" aria-labelledby="t-titulo" hidden>
+        <h2 id="t-titulo">Qué puede venir en 2027, día a día</h2>
+        <p class="aviso-demo" hidden>Las líneas y cifras de temperatura son inventadas, solo para probar el diseño.</p>
+        <p class="intro">Nadie puede saber hoy la temperatura exacta de cada día de 2027. Aquí comparas lo que se va midiendo con lo que pasó en la misma fecha de otros años y con lo que espera el Enfen.</p>
+        <div class="dia">
+          <button class="antes" aria-label="Día anterior">‹</button>
+          <p class="fecha" aria-live="polite"></p>
+          <button class="despues" aria-label="Día siguiente">›</button>
+        </div>
+        <dl class="lectura"></dl>
+        <div class="grafico"></div>
+        <input type="range" min="0" value="0" aria-label="Día de la comparación" />
+        <p class="nota">Grados sobre lo normal en el mar entre 0° y 10° sur, frente a Ecuador y el norte del Perú. Que un año anterior haya seguido un camino no significa que 2027 lo repita.</p>
+        <details><summary>Ver promedios por mes</summary><div class="tabla"></div></details>
+        <div class="oficial"><h3>Qué espera el Enfen</h3><p class="resumen"></p><p class="lluvia"></p><p class="fuente"></p></div>
       </section>
     </main>
     <script type="module" src="/src/main.ts"></script>

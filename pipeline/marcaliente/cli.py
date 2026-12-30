@@ -70,9 +70,9 @@ def climatology(out: Path) -> dict:
 
 
 EVENTS = {
-    "1982": (date(1982, 1, 1), date(1983, 7, 31)),
-    "1997": (date(1997, 1, 1), date(1998, 7, 31)),
-    "2016": (date(2016, 12, 1), date(2017, 6, 30)),
+    "1982": (date(1982, 1, 1), date(1983, 8, 31)),
+    "1997": (date(1997, 1, 1), date(1998, 8, 31)),
+    "2016": (date(2016, 12, 1), date(2017, 8, 31)),
 }
 
 
@@ -81,14 +81,18 @@ def events(base: Base, root: Path) -> dict:
     for name, (start, end) in EVENTS.items():
         folder = root / "events" / name
         folder.mkdir(parents=True, exist_ok=True)
-        frames = []
-        for d, sst, _ in fetch_many(day_range(start, end, 5)):
+        frames, series = [], []  # la serie es diaria; las capas, cada 5 días
+        for d, sst, _ in fetch_many(day_range(start, end)):
             if sst is None:
+                series.append(None)
                 continue
             anom = base.anomaly(sst, d)
+            series.append(round(grid.nino12(anom), 2))
+            if (d - start).days % 5:
+                continue
             (folder / f"{d}.png").write_bytes(encode(anom))
             frames.append({"date": str(d), "layer": f"events/{name}/{d}.png", **summary(anom)})
-        out[name] = {"start": str(start), "end": str(end), "frames": frames}
+        out[name] = {"start": str(start), "end": str(end), "series": series, "frames": frames}
     write_json(root / "events.json", out)
     return {k: len(v["frames"]) for k, v in out.items()}
 

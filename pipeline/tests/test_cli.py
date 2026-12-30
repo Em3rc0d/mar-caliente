@@ -30,7 +30,7 @@ def test_pipeline_end_to_end(monkeypatch, nc, tmp_path):
     assert not cli.run_update(tmp_path, base, NOW + timedelta(hours=6), frozenset())["changed"]
 
 
-def test_events_skip_missing_frames(monkeypatch, tmp_path):
+def test_events_have_daily_series_and_five_day_layers(monkeypatch, tmp_path):
     monkeypatch.setattr(cli, "EVENTS", {"1982": (date(1982, 1, 1), date(1982, 1, 11))})
 
     def fetch(r):
@@ -42,4 +42,5 @@ def test_events_skip_missing_frames(monkeypatch, tmp_path):
     assert cli.events(Base(np.full((366, 240, 680), 2000, "i2"), 0.5), tmp_path) == {"1982": 2}
     ev = json.loads((tmp_path / "events.json").read_text())["1982"]
     assert [f["date"] for f in ev["frames"]] == ["1982-01-01", "1982-01-11"]
+    assert ev["series"] == [4.0] * 5 + [None] + [4.0] * 5
     assert (tmp_path / ev["frames"][0]["layer"]).exists()

@@ -32,6 +32,7 @@ describe("titular", () => {
 describe("color", () => {
   it("sin dato es transparente", () => expect(colorAt(0)[3]).toBe(0));
   it("128 es normal", () => expect(byteToAnomaly(128)).toBeCloseTo(0));
+  it("la escala llega a los valores vistos en Paita (+11 °C)", () => expect(byteToAnomaly(255)).toBeGreaterThan(12.7));
   it("lo caliente se distingue de lo frío", () => expect(colorAt(230)).not.toEqual(colorAt(26)));
 });
 

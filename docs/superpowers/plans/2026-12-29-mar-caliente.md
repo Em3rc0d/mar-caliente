@@ -198,3 +198,11 @@ def test_second_run_changes_no_bytes(tmp_path): ...   # hash del directorio idé
 - Las capas cubren el Pacífico tropical, no todo el planeta: la base completa sería demasiado pesada para un flujo gratuito.
 - Coral Reef Watch queda fuera; el control semanal del CPC cubre esa necesidad con menos piezas.
 - El salto máximo se calcula con 1991-2020 y tolera 50 % extra, para no rechazar datos reales de un evento sin precedentes.
+
+## Ampliación: tendencias 2027 (pedida el 29 de diciembre)
+
+- [x] Vista día a día: lo medido, 1983, 1998 y 2017 en la misma fecha, y la perspectiva del Enfen. Un día futuro nunca muestra una cifra propia.
+- [x] La escala pasa de ±10 a ±14 °C: la Marina reportó más de +12 °C en Talara.
+- [x] Los eventos pasados guardan serie diaria; las capas siguen cada 5 días.
+- [ ] Temperatura diaria por puerto desde la DHN de la Marina (`naylamp.dhn.mil.pe/tsm_tabla.php`): Talara, Paita, Lobos de Afuera, Chimbote, Callao, San Juan, Mollendo e Ilo. Es una medición en puerto con su propio «normal»; se muestra aparte y nunca se mezcla con OISST. Pendiente: condiciones de uso.
+- [ ] Lluvia diaria y perspectiva del Senamhi. Pendiente: confirmar descarga permitida y estable.

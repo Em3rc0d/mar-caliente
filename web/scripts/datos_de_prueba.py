@@ -27,3 +27,12 @@ for i in range(355):
 s.write(datetime.now(timezone.utc))
 f = root / "index.json"
 x = json.loads(f.read_text()); x["demo"] = True; f.write_text(json.dumps(x))
+
+# Eventos pasados, también inventados.
+def curva(ini, fin, alto, centro, ancho, semilla):
+    r, dias = np.random.default_rng(semilla), (fin - ini).days + 1
+    t = np.arange(dias)
+    ruido = np.convolve(r.normal(0, 1, dias + 20), np.ones(21) / 21, "valid") * 1.6
+    return [round(float(v), 2) for v in alto * np.exp(-((t - centro) / ancho) ** 2) - .3 + ruido]
+E = {"1982": (date(1982, 1, 1), date(1983, 8, 31), 4.2, 455, 170, 1), "1997": (date(1997, 1, 1), date(1998, 8, 31), 4.0, 350, 190, 2), "2016": (date(2016, 12, 1), date(2017, 8, 31), 2.4, 95, 45, 3)}
+(root / "events.json").write_text(json.dumps({k: {"start": str(a), "end": str(b), "series": curva(a, b, *p), "frames": []} for k, (a, b, *p) in E.items()}))

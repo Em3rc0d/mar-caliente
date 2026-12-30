@@ -5,6 +5,7 @@ import { ageInDays, freshness, LayerCache, limaToday, loadIndex, type Index } fr
 import { FlatMap } from "./flatmap";
 import { Globe, type View } from "./globe";
 import { headline, longDate, nextDay, Timeline } from "./timeline";
+import { startTrend } from "./trend";
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
 const STEP_DAYS = 7, STEP_MS = 150;
@@ -37,7 +38,7 @@ async function start() {
 
   $("#demo").hidden = !index.demo;
   showFreshness(index);
-  $("#rampa").style.background = `linear-gradient(90deg, ${STOPS.filter(([v]) => v >= -4 || v === -3).map(([v, c]) => `${c} ${((v + 4) / 14) * 100}%`).join(", ")})`;
+  $("#rampa").style.background = `linear-gradient(90deg, ${STOPS.filter(([v]) => v >= -4 || v === -3).map(([v, c]) => `${c} ${((v + 4) / 18) * 100}%`).join(", ")})`;
 
   async function go(i: number) {
     const ticket = ++asked, day = days[i];
@@ -61,7 +62,7 @@ async function start() {
 
   function stop() {
     playing++;
-    button.textContent = "Recorrer 2026";
+    button.textContent = "Recorrer el evento";
   }
 
   async function play() {
@@ -79,6 +80,7 @@ async function start() {
   button.addEventListener("click", () => (button.textContent === "Detener" ? stop() : void play()));
   $("#acercar").addEventListener("click", () => view.zoom(0.82));
   $("#alejar").addEventListener("click", () => view.zoom(1.22));
+  void startTrend($("#tendencia"), days, index.demo);
   document.body.classList.add("listo");
 
   if (matchMedia("(prefers-reduced-motion: reduce)").matches || new URLSearchParams(location.search).has("quieto")) {

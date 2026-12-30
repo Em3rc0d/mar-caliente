@@ -12,11 +12,11 @@ from PIL import Image
 from .grid import coast_values, nino12
 from .source import Remote
 
-LIMIT = 10.0  # °C; el PNG cubre de -10 a +10
+LIMIT = 14.0  # °C; la costa norte ya supera +11
 
 
 def encode(anom: np.ndarray) -> bytes:
-    """Gris de 8 bits, norte arriba. 0 = sin dato, 1-255 = -10 a +10 °C."""
+    """Gris de 8 bits, norte arriba. 0 = sin dato, 1-255 = -LIMIT a +LIMIT °C."""
     ok = np.isfinite(anom)
     px = np.zeros(anom.shape, "u1")
     scaled = (np.clip(anom[ok], -LIMIT, LIMIT) + LIMIT) / (2 * LIMIT) * 254 + 1

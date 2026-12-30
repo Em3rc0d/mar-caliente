@@ -43,3 +43,18 @@ test("si faltan los datos, la página dice qué hacer", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("#titular")).toHaveText("No se pudieron cargar los datos del mar");
 });
+
+test("2027 se recorre día a día sin inventar cifras", async ({ page }) => {
+  await page.goto("/?quieto");
+  const s = page.locator("#tendencia");
+  await expect(s).toBeVisible();
+  await s.locator("input").evaluate((el: HTMLInputElement) => { el.value = "191"; el.dispatchEvent(new Event("input")); });
+  await expect(s.locator(".fecha")).toHaveText("8 de enero de 2027");
+  await expect(s.locator(".lectura div").nth(1)).toContainText("1983, misma fecha");
+  await expect(s.locator(".lectura div").nth(4)).toContainText("Extraordinario");
+  await s.getByLabel("Día siguiente").click();
+  await expect(s.locator(".fecha")).toHaveText("9 de enero de 2027");
+  await s.locator("input").evaluate((el: HTMLInputElement) => { el.value = "426"; el.dispatchEvent(new Event("input")); });
+  await expect(s.locator(".lectura div").first()).toContainText("Aún no ocurre");
+  expect(await noOverflow(page)).toBe(true);
+});

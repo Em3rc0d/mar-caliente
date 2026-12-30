@@ -23,15 +23,15 @@ def put(s, day, stage, v=2.0):
 
 
 def test_roundtrip_is_close():
-    a = np.linspace(-10, 10, 240 * 680, dtype="f4").reshape(240, 680)
+    a = np.linspace(-14, 14, 240 * 680, dtype="f4").reshape(240, 680)
     a[3, 3] = np.nan
     b = decode(encode(a))
-    assert np.nanmax(abs(a - b)) <= 0.0401 and np.isnan(b[3, 3])
+    assert np.nanmax(abs(a - b)) <= 0.0555 and np.isnan(b[3, 3])
 
 
 def test_saturates_and_puts_north_on_top():
     a = np.zeros((240, 680), "f4")
-    a[-1, 0] = 14
+    a[-1, 0] = 19
     px = np.asarray(Image.open(io.BytesIO(encode(a))))
     assert px[0, 0] == 255 and px.shape == (240, 680)
 
