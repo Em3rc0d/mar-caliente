@@ -145,6 +145,10 @@ test("la lluvia se pide al acercarse, dice su hora y su retraso", async ({ page 
   await s.getByLabel("Hora del mapa de lluvia").evaluate((el: HTMLInputElement) => { el.value = "0"; el.dispatchEvent(new Event("input")); });
   await expect(s.locator(".hora")).toHaveText("Viernes, 18 de diciembre, de 00:00 a 01:00");
   await expect(s.locator(".retraso")).toContainText(/hace \d+ (horas|días)/);
+  // En celular el mapa va pegado al botón: si no, se reproduce sin que se vea.
+  await page.setViewportSize({ width: 390, height: 844 });
+  const button = (await s.locator(".reproducir").boundingBox())!, map = (await s.locator("canvas").boundingBox())!;
+  expect(map.y - button.y - button.height).toBeLessThan(40);
   await s.locator(".reproducir").click();
   await expect(s.locator(".hora")).not.toHaveText("Viernes, 18 de diciembre, de 00:00 a 01:00");
   expect(await noOverflow(page)).toBe(true);

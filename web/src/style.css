@@ -143,7 +143,7 @@ dialog img { display: block; width: 100%; max-height: 62dvh; object-fit: contain
   #lluvia { grid-template-columns: 5fr 6fr; gap: 3rem; } #lluvia canvas { justify-self: end; }
 }
 @media (max-width: 59.99rem) { /* en celular el mapa va pegado a sus controles */
-  .lluvia-texto { display: contents; } #lluvia canvas { order: 1; } .escala, #lluvia .fuente { order: 2; }
+  .lluvia-texto { display: contents; } #lluvia canvas { order: 1; } .reproducir ~ * { order: 2; }
   #lluvia .hora { font-size: 1.05rem; } #lluvia .reproducir { justify-self: start; }
 }
 @media (min-width: 60rem) { /* todos los botones junto a la escena, para no perderla de vista */
