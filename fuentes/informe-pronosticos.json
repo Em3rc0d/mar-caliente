@@ -1,0 +1,192 @@
+{
+ "hora": "2026-12-30T18:32:50+00:00",
+ "nmme": {
+  "raiz": {
+   "url": "https://ftp.cpc.ncep.noaa.gov/NMME/realtime_anom/",
+   "estado": 200,
+   "tipo": "text/html;charset=UTF-8",
+   "modificado": null,
+   "bytes": 2093
+  },
+  "modelos": [
+   "CanCM4i/",
+   "CanESM5/",
+   "CFSv2/",
+   "ENSMEAN/",
+   "GEM5.2_NEMO/",
+   "GEM5_NEMO/",
+   "GEM_NEMO/",
+   "GFDL/",
+   "GFDL_FLOR/",
+   "GFDL_SPEAR/",
+   "NASA_GEOS5v2/",
+   "NCAR_CCSM4/",
+   "NCAR_CESM1/"
+  ],
+  "CanESM5/": {
+   "ultimas": [
+    "2026100800/",
+    "2026110800/",
+    "2026120800/"
+   ],
+   "archivos": [
+    "CanESM5.tmpsfc.202612.anom.nc"
+   ]
+  },
+  "CFSv2/": {
+   "ultimas": [
+    "2026100800/",
+    "2026110800/",
+    "2026120800/"
+   ],
+   "archivos": [
+    "CFSv2.tmpsfc.202612.anom.nc"
+   ]
+  },
+  "ENSMEAN/": {
+   "ultimas": [
+    "2026100800/",
+    "2026110800/",
+    "2026120800/"
+   ],
+   "archivos": [
+    "CanESM5.tmpsfc.202612.ENSMEAN.anom.nc",
+    "CanESM5.tmpsfc.202612.ENSMEAN.fcst.nc",
+    "CFSv2.tmpsfc.202612.ENSMEAN.anom.nc",
+    "CFSv2.tmpsfc.202612.ENSMEAN.fcst.nc",
+    "GEM5.2_NEMO.tmpsfc.202612.ENSMEAN.anom.nc",
+    "GEM5.2_NEMO.tmpsfc.202612.ENSMEAN.fcst.nc",
+    "NCAR_CCSM4.tmpsfc.202612.ENSMEAN.anom.nc",
+    "NCAR_CCSM4.tmpsfc.202612.ENSMEAN.fcst.nc",
+    "NCAR_CESM1.tmpsfc.202612.ENSMEAN.anom.nc",
+    "NCAR_CESM1.tmpsfc.202612.ENSMEAN.fcst.nc",
+    "NMME.tmpsfc.202612.ENSMEAN.anom.nc"
+   ]
+  },
+  "GEM5.2_NEMO/": {
+   "ultimas": [
+    "2026100800/",
+    "2026110800/",
+    "2026120800/"
+   ],
+   "archivos": [
+    "GEM5.2_NEMO.tmpsfc.202612.anom.nc"
+   ]
+  },
+  "GEM5_NEMO/": {
+   "ultimas": [
+    "2024040800/",
+    "2024050800/",
+    "2024060800/"
+   ],
+   "archivos": [
+    "GEM5_NEMO.tmpsfc.202406.anom.nc"
+   ]
+  },
+  "GEM_NEMO/": {
+   "ultimas": [
+    "2021090800/",
+    "2021100800/",
+    "2021110800/"
+   ],
+   "archivos": [
+    "GEM_NEMO.tmpsfc.202111.anom.nc"
+   ]
+  },
+  "GFDL/": {
+   "ultimas": [
+    "2020120800/",
+    "2021010800/",
+    "2021020800/"
+   ],
+   "archivos": []
+  },
+  "GFDL_FLOR/": {
+   "ultimas": [
+    "2020120800/",
+    "2021010800/",
+    "2021020800/"
+   ],
+   "archivos": []
+  },
+  "GFDL_SPEAR/": {
+   "ultimas": [
+    "2025100800/",
+    "2026010800/",
+    "2026050800/"
+   ],
+   "archivos": []
+  },
+  "NASA_GEOS5v2/": {
+   "ultimas": [
+    "2026100800/",
+    "2026110800/",
+    "2026120800/"
+   ],
+   "archivos": []
+  },
+  "NCAR_CCSM4/": {
+   "ultimas": [
+    "2026100800/",
+    "2026110800/",
+    "2026120800/"
+   ],
+   "archivos": [
+    "NCAR_CCSM4.tmpsfc.202612.anom.nc"
+   ]
+  },
+  "NCAR_CESM1/": {
+   "ultimas": [
+    "2026100800/",
+    "2026110800/",
+    "2026120800/"
+   ],
+   "archivos": [
+    "NCAR_CESM1.tmpsfc.202612.anom.nc"
+   ]
+  }
+ },
+ "otros": {
+  "cpc_fuerza": {
+   "url": "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso/roni/strengths/",
+   "estado": 200,
+   "tipo": "text/html; charset=UTF-8",
+   "modificado": null,
+   "bytes": 32099,
+   "datos": [
+    "https://www.cpc.ncep.noaa.gov/comment-form.html",
+    "site:www.cpc.ncep.noaa.gov"
+   ],
+   "texto": " Extended Prediction Division &mdash; Official NOAA CPC ENSO Strength Probabilities www.weather.gov &nbsp; &nbsp; Home Site Map News Organization Search Search Climate Outlooks Climate-Weather Link El Ni&ntilde;o/La Ni&ntilde;a MJO Teleconnections AO NAO PNA AAO Blocking Storm Tracks Climate Glossary Outreach About Us Our Mission Who We Are Contact Us Web Team HOME &gt; Climate &amp; Weather Linkage &gt; El Ni&ntilde;o / Southern Oscillation (ENSO) &gt; Official NOAA CPC ENSO Strength Probabilities Official NOAA CPC ENSO Strength Probabilities Issued December 2026 The bars show the chance of El Ni&ntilde;o (red bars), ENSO-Neutral (grey bars), and La Ni&ntilde;a (blue bars) provided for 9 upcoming, overlapping 3-month seasons (each letter represents a month, for example, F = February). The color shading within the bars indicates the chances of different categories of El Ni&ntilde;o or La Ni&ntilde;a strength (weak, moderate, strong, and very strong). Alternatively, the table presents the percent chances of each strength category in numerical form. Additional Information Updates on the 2nd Thursday of each month associated with the ENSO Diagnostics Discussion . The official outlook "
+  },
+  "cpc_fuerza2": {
+   "url": "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso/roni/probabilities.php",
+   "estado": 200,
+   "tipo": "text/html; charset=UTF-8",
+   "modificado": null,
+   "bytes": 256,
+   "datos": [],
+   "texto": " Climate Prediction Center &mdash; Official NOAA CPC ENSO Probabilities "
+  },
+  "iri": {
+   "url": "https://forecast.ccsr.columbia.edu/forecasts/enso/forecast",
+   "estado": 200,
+   "tipo": "text/html; charset=utf-8",
+   "modificado": null,
+   "bytes": 51744,
+   "datos": [],
+   "texto": " Forecast — El Niño–Southern Oscillation — CCSR IRI Climate Forecasting Group CCSR IRI Climate Forecasting Group Center for Climate Research - In Partnership with NASA GISS Home Forecasts &#9662; ENSO &#9656; Forecast Plumes Probability Distributions Methodology About Links IOD &#9656; Forecast Methodology About Seasonal &#9656; Forecast IRI Archive Methodology Links Subseasonal &#9656; Biweekly Weekly Methodology Links Discussions Research About El Niño–Southern Oscillation Current status and outlook for El Niño / La Niña conditions in the tropical Pacific. Check the Climate School El Niño Hub for more information about ENSO. ENSO IOD Seasonal Subseasonal Forecast Plumes Probability Distributions Methodology About Links Forecast CCSR/IRI Monthly Model-based Probabilistic ENSO Forecast for the upcoming 9 seasons based on the traditional models only, with discussion. Released on or about the 19th of each month. Year 2026 2025 2024 2023 2022 2021 2020 2019 2018 2017 2016 2015 2014 2013 2012 2011 2010 2009 2008 2007 2006 2005 2004 Month The probabilistic forecast for this issuance hasn't been created yet. Probabilistic ENSO forecast — issued Dec 2026 No strength plot is available for "
+  },
+  "coen": {
+   "url": "https://www.gob.pe/institucion/indeci/colecciones/noticias",
+   "estado": 200,
+   "tipo": "text/html; charset=utf-8",
+   "modificado": null,
+   "bytes": 127972,
+   "datos": [
+    "https://www.gob.pe/searches_autocomplete.json"
+   ],
+   "texto": " Compendios - Instituto Nacional de Defensa Civil - Plataforma del Estado Peruano Saltar a contenido principal Texto de búsqueda en gob.pe Inicio Categorías Recomendaciones Capacitación Contacto con Indeci Alertas Integridad Transparencia Todas las categorías Trámites y servicios Enlaces directos Denuncia actos de corrupción de funcionarios de esta entidad Mesa de partes Libro de reclamaciones Texto Único de Procedimientos Administrativos (TUPA) Acceso a la información pública Trabaja con nosotros Contenido más visto Acceder a mesa de partes Consultar información de transparencia Denunciar un presunto acto de corrupción Acceder a información estadística del INDECI Reportar daños por desastres naturales en la aplicación EDAN Comprobar si estás preparado para un sismo Todos los trámites y servicios Normas y documentos Normas y documentos legales Todos las normas y documentos legales Todos los compendios de normas y documentos legales Tipo de Normas Acuerdo Adenda Convenio Decreto Supremo Ver todos los tipos de normas Informes y publicaciones Todos los informes y publicaciones Todos los compendios de informes y publicaciones Tipo de Informes Acta Archivo Aviso de sinceramiento Boletín"
+  }
+ }
+}
