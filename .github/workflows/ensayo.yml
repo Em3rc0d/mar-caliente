@@ -27,8 +27,16 @@ jobs:
           a=$(huella); python -m marcaliente.extras datos | tee r2.json; b=$(huella)
           HTTPS_PROXY=http://127.0.0.1:9 HTTP_PROXY=http://127.0.0.1:9 timeout 400 python -m marcaliente.extras datos | tee r3.json || echo '{}' > r3.json
           c=$(huella)
-          jq -n --slurpfile r1 r1.json --slurpfile r2 r2.json --slurpfile r3 r3.json --arg a "$a" --arg b "$b" --arg c "$c" \
-            '{primera: $r1[0], segunda: $r2[0], sin_internet: $r3[0], segunda_igual: ($a==$b), sin_internet_igual: ($a==$c)}' > ensayo.json
+          python - <<'P' | tee emision.json
+          import json
+          from marcaliente import nmme
+          full = nmme.seed(); old = {**full, "past": {k: v for k, v in full["past"].items() if k < "2026-12"}, "scenarios": {}, "issued": "2026-11"}
+          new, changed = nmme.refresh(old)
+          gap = max(abs(a - b) for a, b in zip(new["past"]["2026-12"], full["past"]["2026-12"]))
+          print(json.dumps({"bajo_la_emision": changed, "emision": new["issued"], "modelos": {k: [len(v), len(v[0])] for k, v in new["scenarios"].items()}, "diferencia_maxima": gap, "escenarios_iguales": new["scenarios"] == {k: [r[:9] for r in v] for k, v in full["scenarios"].items()}}))
+          P
+          jq -n --slurpfile e emision.json --slurpfile r1 r1.json --slurpfile r2 r2.json --slurpfile r3 r3.json --arg a "$a" --arg b "$b" --arg c "$c" \
+            '{emision_nueva: $e[0], primera: $r1[0], segunda: $r2[0], sin_internet: $r3[0], segunda_igual: ($a==$b), sin_internet_igual: ($a==$c)}' > ensayo.json
       - name: La web se construye con esos datos
         run: |
           mkdir -p web/public/datos && cp -r datos/. web/public/datos/

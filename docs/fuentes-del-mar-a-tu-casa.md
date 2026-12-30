@@ -38,9 +38,31 @@ El océano es el protagonista. Mar Caliente no es un portal de dengue. Tres cosa
 - Contraste de IMERG con estaciones de lluvia.
 - Continuidad de dynamical.org: es un tercero, no la NASA.
 
-## Prototipo
+## Lluvia por satélite frente a tierra
 
-- «Del mar a tu casa» (`web/src/scene.ts`, `story.ts`): esquema de cinco pasos, con El Niño y en un año normal. Solo la franja de color del mar usa el dato del día.
-- «Así se movió la lluvia» (`web/src/rain.ts`, `pipeline/marcaliente/rain.py`): 72 horas de IMERG tardía. La muestra real está en `fuentes/muestra/`.
-- «¿Qué viene y cuánto creerle?» (`web/src/forecast.ts`, `pipeline/marcaliente/forecast.py`): pronóstico NMME y su historial.
-- Antes de publicar falta: actualización diaria de la lluvia y mensual del pronóstico, contraste con estaciones, prueba en un celular real y aprobación del texto de salud.
+**Sirve para ver por dónde llovió, no cuánto.** Datos en `fuentes/informe-estaciones.json`.
+
+Aeropuertos, 1 de noviembre a 28 de diciembre de 2026. «Vio» = 1 mm o más en el día de Lima.
+| Aeropuerto | Días con lluvia reportada | El satélite la vio | Lluvia que nadie reportó |
+|---|---|---|---|
+| Piura | 28 | 22 | 4 |
+| Chiclayo | 15 | 9 | 5 |
+| Trujillo | 12 | 7 | 1 |
+| Lima | 10 (garúa) | 0 | 0 |
+
+Tumbes y Talara tienen pocos días con reportes completos, y no se usan en la cuenta.
+
+Cantidad, enero a mayo de 2023 (GHCN-Daily): sumando 67 días de Piura, Chiclayo, Trujillo y Lima, tierra midió 259 mm y el satélite 691 mm, 2,7 veces más. Límites: son pocos días, el día de medición no es seguro y esas estaciones pueden reportar de menos. Todavía no hay cantidades de 2026 en esa red.
+
+## Funciona así
+
+- «Del mar a tu casa» (`web/src/scene.ts`, `story.ts`), el mapa de lluvia (`rain.ts`) y «¿Qué viene y cuánto creerle?» (`forecast.ts`).
+- `pipeline/marcaliente/extras.py` corre dentro de «Actualizar datos», cuatro veces al día. La lluvia avanza cuando hay horas nuevas. El pronóstico se baja cuando la NOAA publica otra emisión, hacia el día 8 de cada mes.
+- Si algo falla, se conserva lo anterior y el mar se publica igual. Se abre un aviso si la lluvia pasa de 48 horas o si el día 15 aún no hay pronóstico del mes.
+- Ensayo en `fuentes/ensayo.json`.
+
+## Antes de pasar a main
+
+- Borrar `.github/workflows/ensayo.yml`.
+- Probar en un celular real.
+- Aprobar el texto de salud.
