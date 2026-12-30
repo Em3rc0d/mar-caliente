@@ -1,0 +1,32 @@
+name: Revisar la fuente
+on:
+  workflow_dispatch:
+  push:
+    branches: [construccion]
+    paths: [.github/workflows/probe.yml]
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13", cache: pip, cache-dependency-path: pipeline/pyproject.toml}
+      - run: pip install -e "./pipeline[dev]"
+      - run: cd pipeline && pytest -q
+      - name: Procesar el día más reciente
+        run: |
+          mkdir -p "$RUNNER_TEMP/informe"
+          set -o pipefail
+          python -m marcaliente.cli probe 2>&1 | tee "$RUNNER_TEMP/informe/probe.json" "$GITHUB_STEP_SUMMARY"
+      - name: Guardar el informe en la rama informes
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/informe"
+          git init -q -b informes
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Informe de la fuente"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" informes
