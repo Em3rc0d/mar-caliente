@@ -6,6 +6,7 @@ on:
     paths: [auditoria/**, .github/workflows/audit.yml]
 permissions:
   contents: write
+concurrency: {group: auditoria, cancel-in-progress: true}
 jobs:
   audit:
     runs-on: ubuntu-latest

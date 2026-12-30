@@ -27,13 +27,13 @@ HOY = date(2026, 12, 28)
 candado = threading.Lock()
 
 
-def bajar(url):
-    for intento in range(4):
+def bajar(url, intentos=3, espera=60):
+    for intento in range(intentos):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120) as r:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=espera) as r:
                 return r.read()
-        except Exception:
-            if intento == 3:
+        except Exception as e:
+            if intento == intentos - 1 or getattr(e, "code", 0) == 404:
                 raise
 
 
@@ -117,13 +117,18 @@ def crw(d, p):
     """Producto independiente de la NOAA, 5 km (Coral Reef Watch)."""
     la, lo = PUERTOS[p]
     q = f"%5B({d}T12:00:00Z)%5D%5B({la + .5}):({la - .5})%5D%5B({lo - .5}):({lo + .5})%5D"
-    filas = bajar(f"{CRW}noaacrwsstDaily.csv?analysed_sst{q}").decode().splitlines()[2:]
+    filas = bajar(f"{CRW}noaacrwsstDaily.csv?analysed_sst{q}", 1, 45).decode().splitlines()[2:]
     v = []
     for f in filas:
         t, a, b, s = f.split(",")
         if t[:10] == str(d) and s != "NaN" and km(la, lo, float(a), float(b)) <= RADIO:
             v.append(float(s))
     return {"sst": media(v), "celdas": len(v)}
+
+
+def guardar(r, salida):
+    with open(salida, "w") as f:
+        json.dump(r, f, ensure_ascii=False, indent=1)
 
 
 def main(datos, salida):
@@ -172,14 +177,9 @@ def main(datos, salida):
         }
     r["hoy"] = {"origen": hoy["origen"], "sha256": hoy["sha256"]}
 
-    # 2. Producto independiente
-    for p in PUERTOS:
-        try:
-            r["crw"][p] = {str(d): crw(d, p) for d in (HOY, date(1997, 12, 28))}
-        except Exception as e:
-            r["crw"][p] = {"error": str(e)[:200]}
+    print("puertos listos", flush=True)
 
-    # 3. Series publicadas: huecos, repeticiones y saltos
+    # 2. Series publicadas: huecos, repeticiones y saltos
     series = {("2026", p): [(d, x["coast"][p]) for d, x in sorted(dias.items())] for p in PUERTOS}
     for y, e in ev.items():
         for p in PUERTOS:
@@ -197,7 +197,7 @@ def main(datos, salida):
                                     "ceros_exactos": sum(v == 0 for _, v in ok), "racha_igual": mejor,
                                     "salto_max": round(salto[0], 2), "fecha_salto": salto[1]}
 
-    # 4. Muestra al azar: SST original contra normal + anomalía publicadas
+    # 3. Muestra al azar: SST original contra normal + anomalía publicadas
     azar = random.Random(20261230)
     fechas = {("2026", d) for d in azar.sample(sorted(dias), 15)}
     for y, e in ev.items():
@@ -224,7 +224,9 @@ def main(datos, salida):
     r["muestra"] = {"fechas": len(fechas), "comparaciones": n, "mayor_diferencia": round(peor, 3), "fallas": malas,
                     "huellas_iguales": huellas}
 
-    # 5. ¿Están todos los archivos de la base?
+    print("muestra lista", flush=True)
+
+    # 4. ¿Están todos los archivos de la base?
     def listar(am):
         x = bajar(f"{S3}?list-type=2&prefix=data/v2.1/avhrr/{am}/").decode()
         return re.findall(r"v02r01\.(\d{8})\.nc</Key>", x)
@@ -232,7 +234,18 @@ def main(datos, salida):
         hay = {d for ds in pool.map(listar, [f"{a}{m:02d}" for a in range(1991, 2021) for m in range(1, 13)]) for d in ds}
     todos = {f"{date(1991, 1, 1) + timedelta(days=k):%Y%m%d}" for k in range(10958)}
     r["base"] = {"esperados": len(todos), "presentes": len(todos & hay), "faltan": sorted(todos - hay)}
-    json.dump(r, open(salida, "w"), ensure_ascii=False, indent=1)
+    guardar(r, salida)
+    print("base lista", flush=True)
+
+    # 5. Producto independiente; puede no responder
+    def comparar(p):
+        try:
+            return p, {str(d): crw(d, p) for d in (HOY, date(1997, 12, 28))}
+        except Exception as e:
+            return p, {"error": str(e)[:200]}
+    with ThreadPoolExecutor(3) as pool:
+        r["crw"] = dict(pool.map(comparar, PUERTOS))
+    guardar(r, salida)
 
 
 if __name__ == "__main__":
