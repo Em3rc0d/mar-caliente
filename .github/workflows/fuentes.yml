@@ -1,11 +1,11 @@
-# Prueba de fuentes nuevas. Solo lectura: no puede escribir en el repositorio ni publicar.
+# Prueba de fuentes nuevas. Solo guarda su informe en esta rama; no publica.
 name: Probar fuentes
 on:
   push:
     branches: [del-mar-a-tu-casa]
     paths: [fuentes/**, .github/workflows/fuentes.yml]
 permissions:
-  contents: read
+  contents: write
 jobs:
   probar:
     runs-on: ubuntu-latest
@@ -15,7 +15,9 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.13"}
       - run: pip install -q requests openpyxl "dynamical-catalog>=0.8"
-      - run: python fuentes/probar.py informe.json && cat informe.json
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: {name: informe-fuentes, path: informe.json}
+      - run: python fuentes/probar.py fuentes/informe.json
+      - name: Guardar el informe en esta rama
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add fuentes/informe.json && git commit -qm "Informe de fuentes" && git push -q origin HEAD:del-mar-a-tu-casa
