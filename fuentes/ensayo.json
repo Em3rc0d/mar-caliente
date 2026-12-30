@@ -1,4 +1,32 @@
 {
+  "emision_nueva": {
+    "bajo_la_emision": true,
+    "emision": "2026-12",
+    "modelos": {
+      "CFSv2": [
+        32,
+        9
+      ],
+      "CanESM5": [
+        20,
+        9
+      ],
+      "GEM5.2_NEMO": [
+        20,
+        9
+      ],
+      "NCAR_CCSM4": [
+        10,
+        9
+      ],
+      "NCAR_CESM1": [
+        10,
+        9
+      ]
+    },
+    "diferencia_maxima": 0.0,
+    "escenarios_iguales": true
+  },
   "primera": {
     "rain": {
       "changed": true,
