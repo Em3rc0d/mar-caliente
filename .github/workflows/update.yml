@@ -3,6 +3,9 @@ on:
   workflow_dispatch:
     inputs:
       accept: {description: "Día rechazado que se acepta a mano (AAAA-MM-DD)", required: false}
+  push:
+    branches: [construccion]
+    paths: [.github/workflows/update.yml]
   schedule:
     - cron: "17 3,9,15,21 * * *"
 permissions:

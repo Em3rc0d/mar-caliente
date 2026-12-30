@@ -52,7 +52,7 @@
 **Interfaces — Produces:**
 - `Remote(date: date, stage: Literal["preliminary","final"], key: str, etag: str)`
 - `list_remote(year: int, month: int) -> list[Remote]`
-- `fetch(r: Remote) -> tuple[bytes, str]` (contenido y origen: `s3`, `ncei` o `erddap`)
+- `fetch(r: Remote) -> tuple[bytes, str]` (contenido y origen: `s3` o `erddap`)
 - `open_sst(raw: bytes, expected: date) -> np.ndarray` float32 `(240, 680)`, tierra = NaN; lanza `BadFile`
 - `nino12(field) -> float` (0-10°S, 270-280°E, ponderado por coseno de latitud)
 - `COAST: dict[str, tuple[float, float]]`; `coast_values(field) -> dict[str, float]`
@@ -81,7 +81,7 @@ def test_nino12_uses_only_its_box():
     f = np.zeros((240, 680), "f4"); f[80:120, 600:640] = 5
     assert nino12(f) == pytest.approx(5)
 
-def test_fallback_order(monkeypatch): ...  # S3 y NCEI fallan -> origen "erddap"; aserción: fetch(r)[1] == "erddap"
+def test_fallback_order(monkeypatch): ...  # S3 falla -> origen "erddap"; aserción: fetch(r)[1] == "erddap"
 
 def test_validation_rules(field):
     assert validate(field, field, 0.1, 1.0) == []

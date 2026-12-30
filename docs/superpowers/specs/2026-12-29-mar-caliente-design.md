@@ -15,7 +15,7 @@ Globo 3D en español que muestra El Niño 2026-27 desde la costa peruana y lo co
 
 ## Datos
 - Principal: OISST v2.1 de la NOAA, bucket público `noaa-cdr-sea-surface-temp-optimum-interpolation-pds`, sin cuenta.
-- Respaldo: el mismo producto en NCEI y luego en ERDDAP de CoastWatch.
+- Respaldo: el mismo producto en ERDDAP de CoastWatch. NCEI se retiró: su robots.txt no permite automatizar esa carpeta.
 - Control: índice semanal Niño 1+2 del CPC.
 - Contexto: comunicados del Enfen; el sistema detecta uno nuevo y una persona aprueba el texto.
 - Preliminar: suele llegar al día siguiente; en diciembre hubo un atraso de 5 días. Final: unos 16 días después y reemplaza al preliminar.
