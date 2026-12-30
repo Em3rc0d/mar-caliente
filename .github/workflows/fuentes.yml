@@ -1,0 +1,21 @@
+# Prueba de fuentes nuevas. Solo lectura: no puede escribir en el repositorio ni publicar.
+name: Probar fuentes
+on:
+  push:
+    branches: [del-mar-a-tu-casa]
+    paths: [fuentes/**, .github/workflows/fuentes.yml]
+permissions:
+  contents: read
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - run: pip install -q requests openpyxl "dynamical-catalog>=0.8"
+      - run: python fuentes/probar.py informe.json && cat informe.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: informe-fuentes, path: informe.json}
