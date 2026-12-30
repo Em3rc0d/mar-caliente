@@ -193,7 +193,11 @@ async function start() {
   const seen = new IntersectionObserver(([e]) => {
     if (!e.isIntersecting) return;
     seen.disconnect();
-    startRain($("#lluvia"), still).then((set) => { setRainPlace = set; set(id); $("#lluvia-estado").hidden = true; },
+    startRain($("#lluvia"), still).then((set) => { setRainPlace = set; set(id); $("#lluvia-estado").hidden = true;
+      // Safari no corrige el salto: si la lluvia creció por encima de donde la persona iba, se la lleva ahí otra vez.
+      const target = location.hash && document.getElementById(location.hash.slice(1));
+      if (target && !CSS.supports("overflow-anchor", "auto") && $("#lluvia").getBoundingClientRect().top < 0) target.scrollIntoView();
+    },
       () => ($("#lluvia-estado").textContent = "No se pudo cargar el mapa de lluvia. Los avisos oficiales están en la página del Senamhi."));
   }, { rootMargin: "600px" });
   seen.observe($("#lluvia-estado"));

@@ -192,6 +192,11 @@ test("la tendencia se reproduce sola, se puede detener y vive sin el Enfen", asy
   await page.goto("/");
   const s = page.locator("#pronostico");
   await expect(s.locator(".pasos button")).toHaveCount(3);
+  // En celular, el texto de cada paso y el gráfico se ven junto al botón.
+  await page.setViewportSize({ width: 390, height: 844 });
+  const play = (await s.locator(".reproducir").boundingBox())!, curve = (await s.locator(".curva").boundingBox())!;
+  expect(play.y).toBeLessThan(curve.y);
+  expect(curve.y + curve.height - play.y).toBeLessThan(700);
   await s.locator(".reproducir").click();
   await expect(s.locator(".mes")).toHaveText("Lo que pasó");
   await expect(s.locator(".mes")).toHaveText("Pronóstico de diciembre", { timeout: 8000 });
