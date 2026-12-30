@@ -31,7 +31,7 @@
     "rain": {
       "changed": true,
       "error": null,
-      "age_hours": 15.7,
+      "age_hours": 15.8,
       "alert": false
     },
     "forecast": {
@@ -45,7 +45,7 @@
     "rain": {
       "changed": false,
       "error": null,
-      "age_hours": 15.7,
+      "age_hours": 15.8,
       "alert": false
     },
     "forecast": {
@@ -60,7 +60,7 @@
       "changed": false,
       "error": "CatalogFetchError: Failed to fetch dynamical.org STAC catalog from https://stac.dynamical.org/catalog.json: <urlopen error [Errno 111] Connection refused>",
       "bad": false,
-      "age_hours": 15.7,
+      "age_hours": 15.8,
       "alert": false
     },
     "forecast": {
