@@ -107,3 +107,53 @@ test("la tarjeta se crea y se puede descargar", async ({ page }) => {
   await page.getByText("Descargar imagen").click();
   expect((await download).suggestedFilename()).toBe("mar-caliente-chimbote-2026-12-21.png");
 });
+
+test("del mar a tu casa: cinco pasos, dos mares y un balde", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("/?quieto&lugar=callao");
+  const s = page.locator("#camino"), title = s.locator(".relato h3");
+  await expect(s.locator(".relato p")).toContainText("el mar frente al Callao está");
+  for (const step of ["El agua tibia", "Arriba se enfría", "El viento la trae", "El agua queda"]) {
+    await s.locator(".siguiente").click();
+    await expect(title).toContainText(step);
+  }
+  await s.getByRole("button", { name: "Tapar el balde" }).click();
+  await expect(title).toHaveText("Balde tapado, criadero cerrado");
+  await s.getByRole("button", { name: "Año normal" }).click();
+  await s.getByRole("button", { name: "Destapar el balde" }).click();
+  await expect(title).toHaveText("Puede haber dengue sin lluvia");
+  await s.getByRole("button", { name: "4. Lluvia" }).click();
+  await expect(s.locator(".tapar")).toBeHidden();
+  await s.getByRole("button", { name: "Animar" }).click();
+  await expect(s.locator(".pausa")).toHaveText("Pausar");
+  expect(await noOverflow(page)).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test("la lluvia se pide al acercarse, dice su hora y su retraso", async ({ page }) => {
+  let asked = 0;
+  page.on("request", (r) => { if (r.url().includes("rain-")) asked++; });
+  await page.goto("/?quieto");
+  await expect(page.locator("#fecha")).not.toBeEmpty();
+  expect(asked).toBe(0);
+  await page.locator("#lluvia-estado").scrollIntoViewIfNeeded();
+  const s = page.locator("#lluvia");
+  await expect(s).toBeVisible();
+  expect(asked).toBe(1);
+  await s.getByLabel("Hora del mapa de lluvia").evaluate((el: HTMLInputElement) => { el.value = "0"; el.dispatchEvent(new Event("input")); });
+  await expect(s.locator(".hora")).toHaveText("Viernes, 18 de diciembre, de 00:00 a 01:00");
+  await expect(s.locator(".retraso")).toContainText(/hace \d+ (horas|días)/);
+  await s.locator(".reproducir").click();
+  await expect(s.locator(".hora")).not.toHaveText("Viernes, 18 de diciembre, de 00:00 a 01:00");
+  expect(await noOverflow(page)).toBe(true);
+});
+
+test("sin mapa de lluvia, el resto sigue y se enlaza al Senamhi", async ({ page }) => {
+  await page.route("**/rain.json", (r) => r.abort());
+  await page.goto("/?quieto");
+  await page.locator("#lluvia-estado").scrollIntoViewIfNeeded();
+  await expect(page.locator("#lluvia-estado")).toContainText("No se pudo cargar el mapa de lluvia", { timeout: 8000 });
+  await expect(page.locator("#lluvia")).toBeHidden();
+  await expect(page.locator("#tendencia")).toBeVisible();
+});

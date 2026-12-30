@@ -7,6 +7,8 @@ import { Globe, type View } from "./globe";
 import { drawCard } from "./card";
 import { anomalyAt, ending, facts, isPlace, pastSeries, place, PLACES, sentence, weekAround, type Normals, type PlaceId } from "./places";
 import { longDate, nextDay, Timeline } from "./timeline";
+import { startRain } from "./rain";
+import { startStory } from "./story";
 import { inYear, signed, startTrend, type Events, type Outlook } from "./trend";
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
@@ -43,7 +45,8 @@ async function start() {
   const query = new URLSearchParams(location.search), still = matchMedia("(prefers-reduced-motion: reduce)").matches || query.has("quieto");
   const wanted = days.findIndex((d) => d.date === query.get("fecha")), asks = query.get("lugar");
   let id: PlaceId = isPlace(asks) ? asks : "paita";
-  let current = -1, asked = 0, playing = 0, normals: Normals | null = null, events: Events | null = null, setTrendPlace: ((id: PlaceId) => void) | null = null;
+  let current = -1, asked = 0, playing = 0, normals: Normals | null = null, events: Events | null = null, setTrendPlace: ((id: PlaceId) => void) | null = null, setRainPlace: ((id: PlaceId) => void) | null = null;
+  const tellStory = startStory($("#camino"), still);
 
   $("#demo").hidden = !index.demo;
   showFreshness(index);
@@ -70,6 +73,7 @@ async function start() {
     $("#final").textContent = ` ${ending(v).replace(" °C", "\u00a0°C")}`;
     document.title = `${sentence(id, v)} | Mar Caliente`;
     $("#fecha").textContent = longDate(day.date);
+    tellStory(id, v, longDate(day.date));
     $("#etapa").hidden = day.stage === "final";
     $("#sst").textContent = normals ? f.sst : "–";
     $("#normal").textContent = normals ? f.normal : "–";
@@ -92,6 +96,7 @@ async function start() {
     view.goTo(place(id), ms);
     timeline.setPlace(id);
     setTrendPlace?.(id);
+    setRainPlace?.(id);
     tell();
   }
 
@@ -177,6 +182,14 @@ async function start() {
       tell();
     },
   ).catch(() => ($("#tendencia-error").hidden = false));
+  // La hoja de lluvia pesa medio mega: se pide solo cuando la persona se acerca a esa parte.
+  const seen = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    seen.disconnect();
+    startRain($("#lluvia"), still).then((set) => { setRainPlace = set; set(id); $("#lluvia-estado").hidden = true; },
+      () => ($("#lluvia-estado").textContent = "No se pudo cargar el mapa de lluvia. Los avisos oficiales están en la página del Senamhi."));
+  }, { rootMargin: "600px" });
+  seen.observe($("#lluvia-estado"));
   await go(wanted >= 0 ? wanted : last);
   $<HTMLButtonElement>("#compartir").disabled = current < 0;
 }

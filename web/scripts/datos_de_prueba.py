@@ -41,3 +41,9 @@ from marcaliente.grid import COAST
     "coast": {n: curva(a, b, p[0] * (1.3 - i * .12), *p[1:3], p[3] * 10 + i) for i, n in enumerate(COAST)},
 } for k, (a, b, *p) in E.items()}))
 (root / "normals.json").write_text(json.dumps({n: [round(23 - i + 2 * float(np.cos((d - 60) / 58)), 2) for d in range(366)] for i, n in enumerate(["norte", *COAST])}))
+
+# Lluvia inventada: una mancha que entra del mar a la costa.
+from marcaliente import rain
+y, x = np.mgrid[0:rain.HEIGHT, 0:rain.WIDTH]
+mm = np.stack([30 * np.exp(-((x - 10 - 1.4 * h) ** 2 + (y - 60 - .3 * h) ** 2) / 160) for h in range(rain.HOURS)])
+rain.write(root, np.datetime64("2026-12-18T05") + np.arange(rain.HOURS), mm, datetime.now(timezone.utc))

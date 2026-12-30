@@ -9,16 +9,19 @@ const topo = atlas as never as Parameters<typeof feature>[0];
 const countries = feature(topo, topo.objects.countries as never) as unknown as GeoJSON.FeatureCollection;
 
 /** Países en proyección equirrectangular, con `west` y `north` en la esquina superior izquierda. */
-export function paintLand(ctx: CanvasRenderingContext2D, pxPerDegree: number, west: number, north: number) {
+export function paintLand(ctx: CanvasRenderingContext2D, pxPerDegree: number, west: number, north: number, colors: { land?: string; peru?: string; border: string } = { land: LAND, peru: PERU_LAND, border: BORDER }) {
   const projection = geoEquirectangular().scale((pxPerDegree * 180) / Math.PI).translate([-west * pxPerDegree, north * pxPerDegree]);
   const path = geoPath(projection, ctx);
   ctx.lineWidth = Math.max(0.35, pxPerDegree / 16);
   for (const f of countries.features) {
     ctx.beginPath();
     path(f as never);
-    ctx.fillStyle = f.id === PERU ? PERU_LAND : LAND;
-    ctx.fill();
-    ctx.strokeStyle = BORDER;
+    const fill = f.id === PERU ? colors.peru : colors.land;
+    if (fill) { // sin relleno: solo contornos
+      ctx.fillStyle = fill;
+      ctx.fill();
+    }
+    ctx.strokeStyle = colors.border;
     ctx.stroke();
   }
 }

@@ -65,10 +65,10 @@ button:hover { background: #24454c; }
   #tiempo { grid-area: tiempo; }
 }
 
-#tendencia, #entender { border-top: 2px solid var(--tinta); margin-top: 2.5rem; padding: 2rem 0 3rem; display: grid; gap: 1rem; min-width: 0; }
+#camino, #lluvia, #tendencia, #entender { border-top: 2px solid var(--tinta); margin-top: 2.5rem; padding: 2rem 0 3rem; display: grid; gap: 1rem; min-width: 0; }
 h2 { font-weight: 780; font-stretch: 112%; font-size: clamp(1.6rem, 5.5vw, 2.6rem); line-height: 1.08; letter-spacing: -0.015em; margin: 0; max-width: 20ch; }
 h3 { font-size: 1.1rem; font-weight: 720; margin: 0 0 0.4rem; }
-#tendencia p, #entender p, #entender li { max-width: 68ch; }
+#camino p, #lluvia p, #tendencia p, #entender p, #entender li { max-width: 68ch; }
 .aviso-demo { background: #ffdf4d; padding: 0.5rem 0.75rem; font-weight: 650; }
 .dia { display: flex; align-items: center; gap: 0.75rem; }
 .dia button { width: 2.75rem; padding: 0; font-size: 1.5rem; }
@@ -116,4 +116,37 @@ dialog::backdrop { background: rgb(18 40 45 / 0.7); }
 dialog img { display: block; width: 100%; max-height: 62dvh; object-fit: contain; }
 .acciones { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.9rem; }
 #tarjeta-nota { min-height: 1.4rem; margin-top: 0.5rem; overflow-wrap: anywhere; }
-@media (min-width: 60rem) { #tendencia, #entender, #tendencia-error { grid-column: 1 / -1; } .respuestas { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 60rem) { #camino, #lluvia, #lluvia-estado, #tendencia, #entender, #tendencia-error { grid-column: 1 / -1; } .respuestas { grid-template-columns: 1fr 1fr; } }
+
+.modos { display: flex; gap: 0.5rem; }
+.modos button, .pasos button { background: transparent; color: var(--tinta); box-shadow: inset 0 0 0 2px var(--tinta); }
+.modos button[aria-pressed="true"], .pasos button[aria-current] { background: var(--tinta); color: var(--garua-clara); }
+.vineta { display: grid; gap: 0.9rem; min-width: 0; }
+.vineta canvas { display: block; width: 100%; aspect-ratio: 1 / 1; border-radius: 0.3rem; }
+.pasos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.4rem; }
+.pasos li { grid-column: span 2; } .pasos li:nth-child(n + 4) { grid-column: span 3; }
+.pasos button { width: 100%; padding: 0 0.3rem; }
+.relato { min-height: 9.5rem; } .relato h3 { font-size: 1.35rem; font-weight: 760; } .relato p { font-size: 1.05rem; }
+.mandos { display: flex; flex-wrap: wrap; gap: 0.5rem; } .mandos .tapar { background: var(--calor); } .mandos .tapar:hover { background: #8f0a4b; }
+.salud { display: grid; gap: 1.5rem 2.5rem; margin-top: 1rem; } .salud div { display: grid; gap: 0.5rem; align-content: start; }
+#lluvia-estado { margin-top: 2rem; }
+#lluvia canvas { display: block; width: 100%; height: auto; max-width: 34rem; border-radius: 0.3rem; min-width: 0; }
+.lluvia-texto { display: grid; gap: 0.8rem; align-content: start; min-width: 0; }
+.lluvia-texto .hora { font-weight: 720; font-size: 1.2rem; min-height: 1.8rem; font-variant-numeric: tabular-nums; }
+.lluvia-texto input { width: 100%; accent-color: var(--tinta); min-height: 2.75rem; margin: 0; }
+.lluvia-texto .reproducir { justify-self: start; min-width: 12rem; }
+.escala { max-width: 26rem; } .tinta { height: 0.6rem; border-radius: 0.1rem; background: linear-gradient(90deg, #a8d0dd, #6fb1cc, #2f7fa8, #1b4f86, #1a1f5c, #0b0730); }
+@media (min-width: 40rem) { .vineta canvas { aspect-ratio: 16 / 9; } .pasos { display: flex; } .pasos button { padding: 0 1.1rem; } .relato { min-height: 6.5rem; } }
+@media (min-width: 60rem) {
+  .vineta canvas { aspect-ratio: 21 / 9; }
+  .salud { grid-template-columns: repeat(3, 1fr); }
+  #lluvia { grid-template-columns: 5fr 6fr; gap: 3rem; } #lluvia canvas { justify-self: end; }
+}
+@media (max-width: 59.99rem) { /* en celular el mapa va pegado a sus controles */
+  .lluvia-texto { display: contents; } #lluvia canvas { order: 1; } .escala, #lluvia .fuente { order: 2; }
+  #lluvia .hora { font-size: 1.05rem; } #lluvia .reproducir { justify-self: start; }
+}
+@media (min-width: 60rem) { /* todos los botones junto a la escena, para no perderla de vista */
+  .vineta { grid-template-columns: 1fr auto; } .vineta canvas, .relato { grid-column: 1 / -1; }
+  .vineta canvas { max-height: 56dvh; } .relato { order: 1; min-height: 5.5rem; }
+}
