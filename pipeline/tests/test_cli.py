@@ -46,3 +46,47 @@ def test_events_have_daily_series_and_five_day_layers(monkeypatch, tmp_path):
     assert [f["date"] for f in ev["frames"]] == ["1982-01-01", "1982-01-11"]
     assert ev["series"] == [4.0] * 5 + [None] + [4.0] * 5
     assert (tmp_path / ev["frames"][0]["layer"]).exists()
+
+
+APPROVED = {"number": 22, "year": 2026}
+
+
+def check_with(monkeypatch, tmp_path, get):
+    approved = tmp_path / "enfen.json"
+    approved.write_text(json.dumps(APPROVED))
+    monkeypatch.setattr(source, "_get", get)
+    return cli.run_check(tmp_path, approved)
+
+
+def test_one_source_down_does_not_hide_the_other(monkeypatch, tmp_path):
+    def get(url):
+        if "enfen" in url:
+            raise OSError("403")
+        return b" 23DEC2026     28.4 5.2     30.1 4.9     30.2 3.6     29.7 1.4\n"
+    out = check_with(monkeypatch, tmp_path, get)
+    assert out["errors"] == {"enfen": "403"}
+    assert out["cpc_alert"] is False and out["enfen_new"] is False
+
+
+def test_new_and_known_communique(monkeypatch, tmp_path):
+    page = lambda n: lambda url: (f"Comunicado N° {n}-2026" if "enfen" in url else "").encode()
+    assert check_with(monkeypatch, tmp_path, page(23))["enfen_new"] is True
+    out = check_with(monkeypatch, tmp_path, page(22))
+    assert out["enfen_new"] is False and "enfen" not in out["errors"]
+
+
+def test_unreadable_pages_are_errors(monkeypatch, tmp_path):
+    out = check_with(monkeypatch, tmp_path, lambda url: b"<h1>Mantenimiento</h1>")
+    assert set(out["errors"]) == {"enfen", "cpc"}
+
+
+def test_requests_identify_the_project(monkeypatch):
+    seen = {}
+
+    class R:
+        status_code, content = 200, b"ok"
+        def raise_for_status(self): pass
+
+    monkeypatch.setattr(source.requests, "get", lambda url, **k: seen.update(k) or R())
+    source._get("https://ejemplo")
+    assert "mar-caliente" in seen["headers"]["User-Agent"]

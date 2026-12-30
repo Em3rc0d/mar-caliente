@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [.github/workflows/check.yml, web/public/content/enfen.json]
+    paths: [.github/workflows/check.yml, .github/avisos-control.sh, web/public/content/enfen.json]
   schedule:
     - cron: "40 16 * * *"
 permissions:
@@ -20,10 +20,9 @@ jobs:
         with: {python-version: "3.13", cache: pip, cache-dependency-path: pipeline/pyproject.toml}
       - run: pip install ./pipeline
       - run: git fetch -q --depth 1 origin datos && git worktree add -q datos FETCH_HEAD
-      - run: python -m marcaliente.cli check --root datos --approved web/public/content/enfen.json | tee informe.json
       - run: |
-          abrir() { gh label create "$1" --force >/dev/null
-            [ -n "$(gh issue list --label "$1" --state open --json number --jq '.[0].number // empty')" ] || gh issue create --title "$2" --label "$1" --body "$3"; }
-          [ "$(jq .cpc_alert informe.json)" = false ] || abrir cpc "Nuestro Niño 1+2 se aleja del CPC" "$(cat informe.json)"
-          [ "$(jq .enfen_unreadable informe.json)" = false ] || abrir enfen "No se pudo leer la página del Enfen" "https://enfen.imarpe.gob.pe/comunicados/"
-          [ "$(jq .enfen_new informe.json)" = false ] || abrir enfen "Nuevo comunicado del Enfen: $(jq -c .enfen informe.json)" "Revisar y actualizar web/public/content/enfen.json: https://enfen.imarpe.gob.pe/comunicados/"
+          set -o pipefail
+          python -m marcaliente.cli check --root datos --approved web/public/content/enfen.json | tee informe.json "$GITHUB_STEP_SUMMARY"
+      - name: Avisos
+        if: always()
+        run: bash .github/avisos-control.sh

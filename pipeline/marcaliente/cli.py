@@ -109,15 +109,27 @@ def run_update(root: Path, base: Base, now: datetime, accept) -> dict:
 
 
 def run_check(root: Path, approved: Path) -> dict:
-    ours = {d: e["nino12"] for d, e in Store(root).days.items()}
-    drift = checks.cpc_drift(ours, checks.parse_cpc(source._get(checks.CPC_URL).decode()))
-    seen = checks.latest_enfen(source._get(checks.ENFEN_URL).decode(errors="replace"))
-    known = json.loads(approved.read_text()) if approved.exists() else {"number": 0, "year": 0}
-    return {
-        "cpc_drift": drift, "cpc_alert": drift is not None and abs(drift) > checks.DRIFT_LIMIT,
-        "enfen": seen, "enfen_unreadable": seen is None,
-        "enfen_new": bool(seen and (seen[1], seen[0]) > (known["year"], known["number"])),
-    }
+    """Cada fuente se revisa por separado: si una falla, la otra igual informa."""
+    known = json.loads(approved.read_text())
+    out = {"cpc_drift": None, "cpc_alert": False, "enfen": None, "enfen_new": False, "errors": {}}
+    try:
+        weeks = checks.parse_cpc(source._get(checks.CPC_URL).decode())
+        if not weeks:
+            raise ValueError("la tabla semanal no tiene el formato esperado")
+        drift = checks.cpc_drift({d: e["nino12"] for d, e in Store(root).days.items()}, weeks)
+        out["cpc_drift"] = drift and round(drift, 2)
+        out["cpc_alert"] = drift is not None and abs(drift) > checks.DRIFT_LIMIT
+    except (OSError, ValueError) as e:
+        out["errors"]["cpc"] = str(e)
+    try:
+        seen = checks.latest_enfen(source._get(checks.ENFEN_URL).decode(errors="replace"))
+        if seen is None:
+            raise ValueError("la página no muestra ningún comunicado")
+        out["enfen"] = f"{seen[0]}-{seen[1]}"
+        out["enfen_new"] = (seen[1], seen[0]) > (known["year"], known["number"])
+    except (OSError, ValueError) as e:
+        out["errors"]["enfen"] = str(e)
+    return out
 
 
 def main(argv=None) -> int:

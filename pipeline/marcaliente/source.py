@@ -17,6 +17,7 @@ from .grid import LATS, LONS, SHAPE
 S3 = "https://noaa-cdr-sea-surface-temp-optimum-interpolation-pds.s3.amazonaws.com/"
 ERDDAP = "https://coastwatch.pfeg.noaa.gov/erddap/griddap/"
 DATASETS = {"preliminary": "ncdcOisst21NrtAgg", "final": "ncdcOisst21Agg"}
+HEADERS = {"User-Agent": "mar-caliente/0.1 (+https://github.com/Em3rc0d/mar-caliente)"}
 RETRY_WAITS = (2, 8, 30)
 _HDF5 = threading.Lock()  # la biblioteca HDF5 no admite hilos a la vez
 _NAME = re.compile(r"oisst-avhrr-v02r01\.(\d{4})(\d\d)(\d\d)(_preliminary)?\.nc$")
@@ -44,7 +45,7 @@ def key_for(day: date, stage: Stage = "final") -> str:
 def _get(url: str) -> bytes:
     for wait in (*RETRY_WAITS, None):
         try:
-            r = requests.get(url, timeout=(15, 120))
+            r = requests.get(url, headers=HEADERS, timeout=(15, 120))
             if r.status_code == 404:
                 raise FileNotFoundError(url)
             r.raise_for_status()
