@@ -42,9 +42,18 @@ jobs:
           set -o pipefail
           python -m marcaliente.cli update --base base-1991-2020.npz --root datos ${ACCEPT:+--accept "$ACCEPT"} \
             | tee informe.json "$GITHUB_STEP_SUMMARY"
+      - name: Lluvia y pronóstico
+        # Aparte del mar: si falla, se conserva lo anterior y lo demás se publica igual.
+        continue-on-error: true
+        timeout-minutes: 10
+        run: |
+          pip install -q "./pipeline[rain]" || true
+          python -m marcaliente.extras datos | tee informe-extras.json "$GITHUB_STEP_SUMMARY"
       - name: Publicar en la rama datos
         run: |
-          mkdir nuevo && cp -r datos/index.json datos/events.json datos/normals.json datos/layers datos/events nuevo/ && cd nuevo
+          mkdir nuevo && cp -r datos/index.json datos/events.json datos/normals.json datos/layers datos/events nuevo/
+          for f in datos/rain.json datos/rain-*.png datos/forecast.json datos/nmme.json; do if [ -e "$f" ]; then cp "$f" nuevo/; fi; done
+          cd nuevo
           git init -q -b datos
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

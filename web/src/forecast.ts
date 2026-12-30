@@ -41,7 +41,7 @@ export function review(f: Forecast, start: string): string {
 
 const W = 1000;
 function chart(f: Forecast, start: string, small: boolean) {
-  const starts = Object.keys(f.past).sort(), first = `${f.issued.slice(0, 4)}-01`, months = Array.from({ length: starts.indexOf(f.issued) + 9 }, (_, i) => addMonths(first, i));
+  const starts = Object.keys(f.past).sort(), first = starts[0], months = Array.from({ length: starts.length + 8 }, (_, i) => addMonths(first, i));
   const H = small ? 780 : 420, font = small ? 34 : 15, left = small ? 64 : 42, top = small ? 24 : 14, bottom = small ? 92 : 46;
   const obs = months.map((m) => f.observed[m]), all = [...Object.values(f.observed), ...Object.values(f.past).flat(), ...f.band.high, ...f.band.low];
   const lo = Math.min(0, Math.floor(Math.min(...all))), hi = Math.ceil(Math.max(...all));
@@ -49,7 +49,7 @@ function chart(f: Forecast, start: string, small: boolean) {
   const line = (v: number[], from: number) => v.map((n, i) => `${i ? "L" : "M"}${x(from + i).toFixed(1)} ${y(n).toFixed(1)}`).join("");
   const grid = Array.from({ length: hi - lo + 1 }, (_, i) => lo + i).filter((v) => v % 2 === 0)
     .map((v) => `<line class="${v ? "guia" : "cero"}" x1="${left}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/><text x="${left - 8}" y="${y(v) + font * 0.35}" text-anchor="end">${v > 0 ? "+" : ""}${String(v).replace("-", "−")}</text>`).join("");
-  const ticks = months.map((m, i) => (small ? i % 3 : 0) ? "" : `<text x="${x(i)}" y="${H - bottom + font * 1.5}" text-anchor="middle">${monthName(m, "short")}</text>${m.endsWith("-01") ? `<text class="rotulo" x="${x(i)}" y="${H - bottom + font * 2.6}" text-anchor="middle">${m.slice(0, 4)}</text>` : ""}`).join("");
+  const ticks = months.map((m, i) => (small ? i % 3 : 0) ? "" : `<text x="${x(i)}" y="${H - bottom + font * 1.5}" text-anchor="middle">${monthName(m, "short")}</text>${m.endsWith("-01") || (i === 0 && !months.slice(1, 4).some((n) => n.endsWith("-01"))) ? `<text class="rotulo" x="${x(i)}" y="${H - bottom + font * 2.6}" text-anchor="middle">${m.slice(0, 4)}</text>` : ""}`).join("");
   const at = months.indexOf(start), n = f.band.low.length;
   let pen = false; // un mes sin dato corta la línea
   const real = obs.map((n, i) => { const c = n === undefined ? "" : `${pen ? "L" : "M"}${x(i).toFixed(1)} ${y(n).toFixed(1)}`; pen = n !== undefined; return c; }).join("");

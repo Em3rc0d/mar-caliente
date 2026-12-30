@@ -63,29 +63,18 @@ def write(root: Path, hours, mm, now: datetime):
     return meta
 
 
-def fetch():
+def fetch(newer_than: str | None = None):
+    """Las últimas 72 horas completas, o None si no hay nada más nuevo."""
     import dynamical_catalog  # solo hace falta al descargar
 
     v = dynamical_catalog.open(SOURCE, chunks=None)["precipitation_surface"]
     last = v.time.values[-1].astype("datetime64[m]")
     if last == last.astype("datetime64[h]"):
         last -= np.timedelta64(30, "m")  # la última hora está a medias
+    if newer_than and str(last.astype("datetime64[h]")) <= newer_than:
+        return None
     first = last - np.timedelta64(HOURS * 60 - 30, "m")
     box = v.sel(time=slice(first, last)).sel(latitude=LATS, longitude=LONS, method="nearest").load()
     if np.abs(box.latitude.values - LATS).max() > 0.01 or np.abs(box.longitude.values - LONS).max() > 0.01:
         raise BadRain("la malla no es la esperada")
     return hourly(box.time.values, box.transpose("time", "latitude", "longitude").values)
-
-
-def main(root):
-    hours, mm = fetch()
-    meta = write(Path(root), hours, mm, datetime.now(timezone.utc))
-    day = mm[-24:].sum(0)
-    print(json.dumps({**meta, "max_mm_24h": round(float(np.nanmax(day)), 1), "max_mm_hora": round(float(np.nanmax(mm)), 1),
-                      "celdas_con_lluvia": round(float((day > 1).mean()), 3)}, ensure_ascii=False, indent=1))
-
-
-if __name__ == "__main__":
-    import sys
-
-    main(sys.argv[1])

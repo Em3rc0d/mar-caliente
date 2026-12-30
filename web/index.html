@@ -96,10 +96,12 @@
           <p class="hora"></p>
           <input type="range" min="0" value="0" aria-label="Hora del mapa de lluvia" />
           <button class="reproducir">Ver cómo se mueve</button>
-          <div class="escala"><div class="tinta"></div><div class="marcas"><span style="left:0">0,2</span><span style="left:20%">1</span><span style="left:40%">3</span><span style="left:60%">8</span><span style="left:80%">20</span><span style="left:100%">100</span></div></div>
-          <p class="fuente">La escala va en milímetros por hora. 1 mm es un litro de agua en cada metro cuadrado. <span class="retraso"></span></p>
-          <p class="fuente">Es una estimación en celdas de unos 10 km: puede fallar en tu barrio, sobre todo cerca de la costa y los cerros. <strong>Para decidir qué hacer, consulta los <a href="https://www.gob.pe/9323-consultar-los-avisos-meteorologicos-mas-recientes-en-peru">avisos del Senamhi</a>.</strong></p>
-          <p class="fuente">Fuente: NASA GPM IMERG (Late Run v07), procesado por <a href="https://dynamical.org/catalog/nasa-imerg-analysis-late/">dynamical.org</a>, CC BY 4.0.</p>
+          <div class="escala"><div class="tinta"></div><div class="marcas"><span style="left:0">Débil</span><span style="left:50%">Fuerte</span><span style="left:100%">Extrema</span></div></div>
+          <p class="fuente"><span class="retraso"></span></p>
+          <h3>Sirve para ver por dónde pasó, no cuánto cayó</h3>
+          <p>Lo comparamos con aeropuertos de la costa norte: entre noviembre y diciembre de 2026, el satélite vio 38 de los 55 días en que reportaron lluvia. No ve la garúa de Lima. Y en 2023 marcó en la costa casi tres veces más agua que las estaciones en tierra.</p>
+          <p class="fuente"><strong>Para decidir qué hacer, consulta los <a href="https://www.gob.pe/9323-consultar-los-avisos-meteorologicos-mas-recientes-en-peru">avisos del Senamhi</a>.</strong></p>
+          <p class="fuente">Cada celda mide unos 10 km. Fuente: NASA GPM IMERG (Late Run v07), procesado por <a href="https://dynamical.org/catalog/nasa-imerg-analysis-late/">dynamical.org</a>, CC BY 4.0.</p>
         </div>
         <canvas role="img" aria-label="Mapa del Perú con la lluvia estimada por satélite en la hora elegida"></canvas>
       </section>

@@ -4,6 +4,7 @@ import numpy as np
 HOT = 1.5  # °C sobre lo normal: desde aquí el mes cuenta como «mar muy caliente»
 LEAD = 3
 MIN_SCENARIOS = 30
+MAX_GAP = 0.5  # °C entre nuestro mes y el oficial
 
 
 class BadForecast(ValueError):
@@ -30,26 +31,50 @@ def skill(past: dict[str, list[float]], observed: dict[str, float], lead: int = 
     return out
 
 
-def build(past, scenarios, observed, partial, days, now) -> dict:
-    """past: inicio → promedio de modelos; scenarios: modelo → [escenario][mes]; observed: meses completos."""
+def monthly(days: list[dict]) -> tuple[dict[str, float], dict | None]:
+    """De los días de Mar Caliente a meses terminados y, aparte, el mes en curso (con 5 días o más)."""
+    groups: dict[str, list[float]] = {}
+    for d in days:
+        groups.setdefault(d["date"][:7], []).append(d["nino12"])
+    if not groups:
+        return {}, None
+    now, until = max(groups), days[-1]["date"]
+    full = {m: float(np.mean(v)) for m, v in groups.items() if m != now and len(v) >= 25}
+    running = {"month": now, "until": until, "value": float(np.mean(groups[now]))} if len(groups[now]) >= 5 else None
+    return full, running
+
+
+def build(past, scenarios, official, days, now) -> dict:
+    """past: inicio → promedio de modelos; scenarios: modelo → [escenario][mes]; official: índice mensual de la NOAA."""
     issued = max(past)
-    members = np.vstack([np.asarray(v, "f8") for v in scenarios.values()])
-    if members.shape[0] < MIN_SCENARIOS or members.shape[1] < 9 or not np.isfinite(members[:, :9]).all():
+    members = np.vstack([np.asarray(v, "f8")[:, :9] for v in scenarios.values()])
+    if members.shape[0] < MIN_SCENARIOS or members.shape[1] < 9 or not np.isfinite(members).all():
         raise BadForecast(f"escenarios incompletos: {members.shape}")
-    year = f"{issued[:4]}-01"
+    first = add(issued, -11)  # siempre 12 emisiones, también al cambiar de año
     values = np.concatenate([v[:9] for v in past.values()])
     if not np.isfinite(values).all() or np.abs(values).max() > 10:
         raise BadForecast("pronóstico fuera de rango")
-    if any(len(v) < 9 for m, v in past.items() if m >= year):  # en años viejos hay emisiones más cortas
-        raise BadForecast("falta algún mes en los pronósticos de este año")
-    low, high = np.percentile(members[:, :9], [10, 90], axis=0)
+    recent = {m: v for m, v in sorted(past.items()) if m >= first}
+    if any(len(v) < 9 for v in recent.values()):  # en años viejos hay emisiones más cortas
+        raise BadForecast("falta algún mes en los pronósticos recientes")
+    ours, running = monthly(days)
+    both = [m for m in ours if m in official]
+    if not both or max(abs(ours[m] - official[m]) for m in both) > MAX_GAP:
+        raise BadForecast("el índice oficial no coincide con el de Mar Caliente")
+    # El oficial tarda unos días en salir: mientras tanto se muestra el nuestro, pero no cuenta para el acierto.
+    observed = {**ours, **official}
+    if running and running["month"] not in official:
+        observed[running["month"]] = running["value"]
+    else:
+        running = None
+    low, high = np.percentile(members, [10, 90], axis=0)
     return {
         "issued": issued, "generated_at": now.isoformat(timespec="seconds"),
         "source": "NMME, NOAA Climate Prediction Center",
-        "observed": {m: round(v, 2) for m, v in sorted({**observed, **partial}.items()) if m >= year},
-        "partial": {"month": next(iter(partial)), "until": days} if partial else None,
-        "past": {m: [round(float(x), 2) for x in v[:9]] for m, v in sorted(past.items()) if m >= year},
+        "observed": {m: round(v, 2) for m, v in sorted(observed.items()) if m >= first},
+        "partial": running and {k: running[k] for k in ("month", "until")},
+        "past": {m: [round(float(x), 2) for x in v[:9]] for m, v in recent.items()},
         "band": {"low": np.round(low, 2).tolist(), "high": np.round(high, 2).tolist()},
         "models": len(scenarios), "scenarios": int(members.shape[0]),
-        "skill": skill(past, observed),
+        "skill": skill(past, official),
     }

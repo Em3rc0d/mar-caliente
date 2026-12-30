@@ -9,7 +9,7 @@ import requests
 
 S = requests.Session(); S.headers["User-Agent"] = "MarCaliente/0.1 (+https://github.com/Em3rc0d/mar-caliente)"
 ROOT = "https://ftp.cpc.ncep.noaa.gov/NMME/realtime_anom/"
-CELLS = json.loads((Path(__file__).parent / "celdas-nino12.json").read_text())
+CELLS = json.loads((Path(__file__).parents[1] / "pipeline/marcaliente/nmme_cells.json").read_text())
 MODELS = ["CanESM5", "CFSv2", "GEM5.2_NEMO", "NCAR_CCSM4", "NCAR_CESM1"]
 
 
