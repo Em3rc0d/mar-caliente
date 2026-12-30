@@ -1,0 +1,457 @@
+{
+ "hora": "2026-12-30T17:44:35+00:00",
+ "rain": {
+  "nasa-imerg-analysis-early": {
+   "ultimo": "2026-12-30T12:30:00.000000000",
+   "retraso_h": 5.2,
+   "forma": {
+    "time": 48,
+    "latitude": 220,
+    "longitude": 160
+   },
+   "trozos": "(1440, 100, 100)",
+   "faltan": 0.0,
+   "faltan_por_media_hora": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "mm_24h": {
+    "tumbes": 1.0,
+    "piura": 13.6,
+    "chiclayo": 0.0,
+    "chimbote": 0.3,
+    "lima": 0.0,
+    "pisco": 0.0,
+    "ilo": 0.1
+   },
+   "max_24h": 149.5,
+   "atributos": {
+    "dataset_id": "nasa-imerg-analysis-early",
+    "dataset_version": "0.1.0",
+    "name": "NASA IMERG analysis, early",
+    "description": "Global half-hourly precipitation from NASA GPM IMERG Early Run, version 07.",
+    "attribution": "NASA GPM IMERG data processed by dynamical.org from NASA GES DISC and PPS archives.",
+    "license": "CC-BY-4.0",
+    "spatial_domain": "Global",
+    "spatial_resolution": "0.1 degrees (~10km)",
+    "time_domain": "1998-01-01 00:00:00 UTC to Present",
+    "time_resolution": "30 minutes"
+   },
+   "segundos": 3.5
+  },
+  "nasa-imerg-analysis-late": {
+   "ultimo": "2026-12-30T01:30:00.000000000",
+   "retraso_h": 16.2,
+   "forma": {
+    "time": 48,
+    "latitude": 220,
+    "longitude": 160
+   },
+   "trozos": "(1440, 100, 100)",
+   "faltan": 0.0,
+   "faltan_por_media_hora": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "mm_24h": {
+    "tumbes": 28.6,
+    "piura": 19.1,
+    "chiclayo": 0.0,
+    "chimbote": 0.8,
+    "lima": 0.0,
+    "pisco": 0.0,
+    "ilo": 0.6
+   },
+   "max_24h": 227.1,
+   "atributos": {
+    "dataset_id": "nasa-imerg-analysis-late",
+    "dataset_version": "0.1.0",
+    "name": "NASA IMERG analysis, late",
+    "description": "Global half-hourly precipitation from NASA GPM IMERG Late Run, version 07.",
+    "attribution": "NASA GPM IMERG data processed by dynamical.org from NASA GES DISC and PPS archives.",
+    "license": "CC-BY-4.0",
+    "spatial_domain": "Global",
+    "spatial_resolution": "0.1 degrees (~10km)",
+    "time_domain": "1998-01-01 00:00:00 UTC to Present",
+    "time_resolution": "30 minutes"
+   },
+   "segundos": 2.2
+  }
+ },
+ "senamhi": {
+  "avisos_observatorio": {
+   "url": "https://observatorio.senamhi.gob.pe/avisos/avisos-meteorologicos",
+   "robots": "ConnectionError",
+   "permitido": true,
+   "error": "ConnectionError: ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))",
+   "bytes": 0,
+   "segundos": 0.3,
+   "avisos_en_texto": [],
+   "pistas": []
+  },
+  "lluvia_24h": {
+   "url": "https://observatorio.senamhi.gob.pe/avisos/aviso-lluvias-intensas-24h",
+   "robots": "ConnectionError",
+   "permitido": true,
+   "error": "ConnectionError: ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))",
+   "bytes": 0,
+   "segundos": 0.9,
+   "avisos_en_texto": [],
+   "pistas": []
+  },
+  "datos": {
+   "url": "https://observatorio.senamhi.gob.pe/investigadores/datos",
+   "robots": "ConnectionError",
+   "permitido": true,
+   "error": "ConnectionError: ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))",
+   "bytes": 0,
+   "segundos": 0.9,
+   "avisos_en_texto": [],
+   "pistas": []
+  },
+  "avisos_web": {
+   "url": "https://www.senamhi.gob.pe/?p=aviso-meteorologico",
+   "robots": "ConnectTimeout",
+   "permitido": true,
+   "error": "ConnectTimeout: HTTPSConnectionPool(host='www.senamhi.gob.pe', port=443): Max retries exceeded with url: /?p=aviso-meteorologico (Caused by ConnectTimeoutError(<HTTPSConnection",
+   "bytes": 0,
+   "segundos": 20.3,
+   "avisos_en_texto": [],
+   "pistas": []
+  },
+  "idesep": {
+   "url": "https://idesep.senamhi.gob.pe/geoserver/ows?service=WFS&version=1.0.0&request=GetCapabilities",
+   "robots": 404,
+   "permitido": true,
+   "estado": 200,
+   "tipo": "application/xml",
+   "tamano": null,
+   "modificado": null,
+   "final": "https://idesep.senamhi.gob.pe/geoserver/ows?service=WFS&version=1.0.0&request=GetCapabilities",
+   "bytes": 431488,
+   "segundos": 0.4,
+   "avisos_en_texto": [],
+   "pistas": [
+    "/></FeatureType><FeatureType><Name>g_00_01:00_01_001_03_000_000_0000_00_00</Name><Title>CAPITAL",
+    "/></FeatureType><FeatureType><Name>g_00_01:00_01_002_03_000_000_0000_00_00</Name><Title>CAPITAL",
+    "/></FeatureType><FeatureType><Name>g_00_01:00_01_003_03_000_000_0000_00_00</Name><Title>CAPITAL",
+    "/></HTTP></DCPType></DescribeFeatureType><GetFeature><ResultFormat><GML2/><GML3/><SHAPE-ZIP/><CSV/><JSON/><KML/></ResultFormat><DCPType><HTTP><Get",
+    "http://www.opengis.net/wfs",
+    "https://idesep.senamhi.gob.pe:443/geoserver/wfs",
+    "https://idesep.senamhi.gob.pe:443/geoserver/wfs?request=DescribeFeatureType",
+    "https://idesep.senamhi.gob.pe:443/geoserver/wfs?request=GetCapabilities",
+    "https://idesep.senamhi.gob.pe:443/geoserver/wfs?request=GetFeature"
+   ],
+   "capas_aviso": [
+    "g_100_01:aviso001",
+    "g_100_01:aviso002",
+    "g_100_01:aviso003",
+    "g_100_01:aviso004",
+    "g_100_01:aviso005",
+    "g_100_01:aviso006",
+    "g_100_01:aviso007",
+    "g_100_01:aviso008",
+    "g_100_01:aviso009",
+    "g_100_01:aviso010",
+    "g_100_01:aviso011",
+    "g_100_01:aviso012",
+    "g_100_01:aviso013",
+    "g_100_01:aviso014",
+    "g_100_01:aviso015",
+    "g_100_01:aviso016",
+    "g_100_01:aviso017",
+    "g_100_01:aviso018",
+    "g_100_01:aviso019",
+    "g_100_01:aviso020",
+    "g_100_01:aviso021",
+    "g_100_01:aviso022",
+    "g_100_01:aviso023",
+    "g_100_01:aviso024",
+    "g_100_01:aviso025",
+    "g_100_01:aviso026",
+    "g_100_01:aviso027",
+    "g_100_01:aviso028",
+    "g_100_01:aviso029",
+    "g_100_01:aviso030",
+    "g_100_01:aviso031",
+    "g_100_01:aviso032",
+    "g_100_01:aviso033",
+    "g_100_01:aviso034",
+    "g_100_01:aviso035",
+    "g_100_01:aviso036",
+    "g_100_01:aviso037",
+    "g_100_01:aviso038",
+    "g_100_01:aviso039",
+    "g_100_01:aviso040"
+   ]
+  }
+ },
+ "dengue": {
+  "tablero_diario": {
+   "url": "https://app7.dge.gob.pe/maps2/sala_diaria_dengue.html",
+   "robots": 503,
+   "permitido": true,
+   "estado": 200,
+   "tipo": "text/html; charset=UTF-8",
+   "tamano": null,
+   "modificado": "Sun, 13 Dec 2026 01:31:15 GMT",
+   "final": "https://app7.dge.gob.pe/maps2/sala_diaria_dengue.html",
+   "bytes": 319,
+   "segundos": 0.2,
+   "titulos": [],
+   "actualizado": [],
+   "scripts_json": [],
+   "enlaces": [],
+   "libros": []
+  },
+  "datos_abiertos": {
+   "url": "https://www.datosabiertos.gob.pe/dataset/vigilancia-epidemiol%C3%B3gica-de-dengue",
+   "robots": 418,
+   "permitido": true,
+   "estado": 418,
+   "tipo": "text/html; charset=utf-8",
+   "tamano": null,
+   "modificado": null,
+   "final": "https://www.datosabiertos.gob.pe/dataset/vigilancia-epidemiol%C3%B3gica-de-dengue",
+   "bytes": 3195,
+   "segundos": 0.2,
+   "csv": [],
+   "licencia": []
+  },
+  "pdf_se50": {
+   "url": "https://www.dge.gob.pe/portal/docs/vigilancia/sala/2026/SE50/dengue.pdf",
+   "robots": 200,
+   "permitido": true,
+   "estado": 200,
+   "tipo": "text/html; charset=UTF-8",
+   "tamano": "44196",
+   "modificado": null,
+   "final": "https://www.dge.gob.pe/portalnuevo/",
+   "bytes": 267381,
+   "segundos": 4.6
+  },
+  "pdf_se51": {
+   "url": "https://www.dge.gob.pe/portal/docs/vigilancia/sala/2026/SE51/dengue.pdf",
+   "robots": 200,
+   "permitido": true,
+   "estado": 200,
+   "tipo": "text/html; charset=UTF-8",
+   "tamano": "44196",
+   "modificado": null,
+   "final": "https://www.dge.gob.pe/portalnuevo/",
+   "bytes": 267381,
+   "segundos": 4.3
+  }
+ },
+ "air": {
+  "metar": {
+   "url": "https://aviationweather.gov/api/data/metar?ids=SPME,SPYL,SPUR,SPHI,SPEO,SPRU,SPJC,SPSO,SPLO&format=json&hours=24",
+   "robots": 404,
+   "permitido": true,
+   "estado": 200,
+   "tipo": "application/json; charset=utf-8",
+   "tamano": null,
+   "modificado": null,
+   "final": "https://aviationweather.gov/api/data/metar?ids=SPME,SPYL,SPUR,SPHI,SPEO,SPRU,SPJC,SPSO,SPLO&format=json&hours=24",
+   "bytes": 76877,
+   "segundos": 0.2,
+   "claves": [
+    "icaoId",
+    "receiptTime",
+    "obsTime",
+    "reportTime",
+    "temp",
+    "dewp",
+    "wdir",
+    "wspd",
+    "visib",
+    "altim",
+    "qcField",
+    "metarType",
+    "rawOb",
+    "lat",
+    "lon",
+    "elev",
+    "name",
+    "cover",
+    "clouds",
+    "fltCat"
+   ],
+   "estaciones": {
+    "SPJC": {
+     "n": 25,
+     "ultimo": [
+      "2026-12-30T17:00:00.000Z",
+      30
+     ],
+     "min": 26,
+     "max": 30
+    },
+    "SPLO": {
+     "n": 9,
+     "ultimo": [
+      "2026-12-30T17:00:00.000Z",
+      28
+     ],
+     "min": 26,
+     "max": 28
+    },
+    "SPME": {
+     "n": 16,
+     "ultimo": [
+      "2026-12-30T17:00:00.000Z",
+      32
+     ],
+     "min": 26,
+     "max": 32
+    },
+    "SPHI": {
+     "n": 24,
+     "ultimo": [
+      "2026-12-30T17:00:00.000Z",
+      32
+     ],
+     "min": 28,
+     "max": 34
+    },
+    "SPRU": {
+     "n": 24,
+     "ultimo": [
+      "2026-12-30T17:00:00.000Z",
+      31
+     ],
+     "min": 27,
+     "max": 31
+    },
+    "SPUR": {
+     "n": 24,
+     "ultimo": [
+      "2026-12-30T17:00:00.000Z",
+      32
+     ],
+     "min": 25,
+     "max": 32
+    },
+    "SPEO": {
+     "n": 9,
+     "ultimo": [
+      "2026-12-30T17:00:00.000Z",
+      30
+     ],
+     "min": 28,
+     "max": 30
+    },
+    "SPYL": {
+     "n": 16,
+     "ultimo": [
+      "2026-12-30T17:00:00.000Z",
+      32
+     ],
+     "min": 26,
+     "max": 32
+    },
+    "SPSO": {
+     "n": 24,
+     "ultimo": [
+      "2026-12-30T17:00:00.000Z",
+      30
+     ],
+     "min": 25,
+     "max": 31
+    }
+   }
+  }
+ }
+}
