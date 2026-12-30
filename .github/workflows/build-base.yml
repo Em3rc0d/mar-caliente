@@ -1,0 +1,24 @@
+# Se ejecuta una sola vez, a mano: calcula lo «normal» y los tres eventos pasados.
+name: Construir la base
+on: workflow_dispatch
+permissions:
+  contents: write
+concurrency: {group: base}
+jobs:
+  base:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env: {GH_TOKEN: "${{ github.token }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - run: pip install ./pipeline
+      - run: python -m marcaliente.cli climatology --out base-1991-2020.npz | tee base.json
+      - run: python -m marcaliente.cli events --base base-1991-2020.npz --root salida | tee eventos.json
+      - run: cd salida && zip -qr ../events.zip events events.json
+      - name: Publicar en el Release base-v1
+        run: |
+          cat base.json eventos.json > notas.txt
+          gh release view base-v1 >/dev/null 2>&1 || gh release create base-v1 --title "Base 1991-2020" --notes-file notas.txt
+          gh release upload base-v1 base-1991-2020.npz events.zip --clobber

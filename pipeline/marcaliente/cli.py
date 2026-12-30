@@ -1,11 +1,18 @@
 import argparse
 import json
 import sys
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import asdict
 from datetime import date, datetime, timedelta, timezone
+
+from pathlib import Path
 
 import numpy as np
 
-from . import grid, source
+from . import checks, grid, source
+from .climatology import Accumulator, Base
+from .store import Store, encode, summary, write_json
+from .update import update, window_start
 
 
 def months_back(today: date, days: int):
@@ -34,14 +41,105 @@ def probe(today: date) -> dict:
     }
 
 
+def fetch_many(days, workers=16):
+    """(día, SST o None, error) en orden, sin acumular archivos en memoria."""
+    def one(d):
+        try:
+            return d, source.fetch(source.Remote(d, "final", source.key_for(d), ""))[0], None
+        except source.BadFile as e:
+            return d, None, str(e)
+    with ThreadPoolExecutor(workers) as pool:
+        for i in range(0, len(days), workers * 4):
+            yield from pool.map(one, days[i:i + workers * 4])
+
+
+def day_range(start: date, end: date, step=1) -> list[date]:
+    return [start + timedelta(days=i) for i in range(0, (end - start).days + 1, step)]
+
+
+def climatology(out: Path) -> dict:
+    acc, missing = Accumulator(), []
+    for d, sst, _ in fetch_many(day_range(date(1991, 1, 1), date(2020, 12, 31))):
+        if sst is None:
+            missing.append(str(d))
+        else:
+            acc.add(d, sst)
+    base = Base(acc.finish(), acc.max_jump())
+    base.save(out)
+    return {"dias": len(acc.nino12), "faltantes": missing, "salto_maximo": round(base.max_jump, 3)}
+
+
+EVENTS = {
+    "1982": (date(1982, 1, 1), date(1983, 7, 31)),
+    "1997": (date(1997, 1, 1), date(1998, 7, 31)),
+    "2016": (date(2016, 12, 1), date(2017, 6, 30)),
+}
+
+
+def events(base: Base, root: Path) -> dict:
+    out = {}
+    for name, (start, end) in EVENTS.items():
+        folder = root / "events" / name
+        folder.mkdir(parents=True, exist_ok=True)
+        frames = []
+        for d, sst, _ in fetch_many(day_range(start, end, 5)):
+            if sst is None:
+                continue
+            anom = base.anomaly(sst, d)
+            (folder / f"{d}.png").write_bytes(encode(anom))
+            frames.append({"date": str(d), "layer": f"events/{name}/{d}.png", **summary(anom)})
+        out[name] = {"start": str(start), "end": str(end), "frames": frames}
+    write_json(root / "events.json", out)
+    return {k: len(v["frames"]) for k, v in out.items()}
+
+
+def run_update(root: Path, base: Base, now: datetime, accept) -> dict:
+    today = now.date()
+    start = window_start(Store(root).days)
+    remote = [r for ym in months_back(today, (today - start).days) for r in source.list_remote(*ym)]
+    report = update(root, base, remote, now, accept=accept)
+    return {**asdict(report), "changed": report.changed}
+
+
+def run_check(root: Path, approved: Path) -> dict:
+    ours = {d: e["nino12"] for d, e in Store(root).days.items()}
+    drift = checks.cpc_drift(ours, checks.parse_cpc(source._get(checks.CPC_URL).decode()))
+    seen = checks.latest_enfen(source._get(checks.ENFEN_URL).decode(errors="replace"))
+    known = json.loads(approved.read_text()) if approved.exists() else {"number": 0, "year": 0}
+    return {
+        "cpc_drift": drift, "cpc_alert": drift is not None and abs(drift) > checks.DRIFT_LIMIT,
+        "enfen": seen, "enfen_unreadable": seen is None,
+        "enfen_new": bool(seen and (seen[1], seen[0]) > (known["year"], known["number"])),
+    }
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="marcaliente")
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("probe", help="revisar qué hay hoy en la fuente")
+    c = sub.add_parser("climatology", help="calcular la base 1991-2020")
+    c.add_argument("--out", type=Path, required=True)
+    for name in ("events", "update"):
+        c = sub.add_parser(name)
+        c.add_argument("--base", type=Path, required=True)
+        c.add_argument("--root", type=Path, required=True)
+    c.add_argument("--accept", type=date.fromisoformat, action="append", default=[])
+    c = sub.add_parser("check")
+    c.add_argument("--root", type=Path, required=True)
+    c.add_argument("--approved", type=Path, required=True)
     a = p.parse_args(argv)
-    today = datetime.now(timezone.utc).date()
+    now = datetime.now(timezone.utc)
     if a.cmd == "probe":
-        print(json.dumps(probe(today), indent=2, ensure_ascii=False))
+        out = probe(now.date())
+    elif a.cmd == "climatology":
+        out = climatology(a.out)
+    elif a.cmd == "events":
+        out = events(Base.load(a.base), a.root)
+    elif a.cmd == "update":
+        out = run_update(a.root, Base.load(a.base), now, frozenset(a.accept))
+    else:
+        out = run_check(a.root, a.approved)
+    print(json.dumps(out, indent=2, ensure_ascii=False))
     return 0
 
 

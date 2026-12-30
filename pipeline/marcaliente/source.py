@@ -1,6 +1,7 @@
 """OISST v2.1 de la NOAA: listar, descargar y abrir, con dos respaldos."""
 import hashlib
 import re
+import threading
 import time
 from dataclasses import dataclass
 from datetime import date
@@ -17,6 +18,7 @@ S3 = "https://noaa-cdr-sea-surface-temp-optimum-interpolation-pds.s3.amazonaws.c
 NCEI = "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/"
 ERDDAP = "https://coastwatch.pfeg.noaa.gov/erddap/griddap/"
 RETRY_WAITS = (2, 8, 30)
+_HDF5 = threading.Lock()  # la biblioteca HDF5 no admite hilos a la vez
 _NAME = re.compile(r"oisst-avhrr-v02r01\.(\d{4})(\d\d)(\d\d)(_preliminary)?\.nc$")
 
 Stage = Literal["preliminary", "final"]
@@ -79,7 +81,7 @@ def open_sst(raw: bytes, expected: date) -> np.ndarray:
     if not raw.startswith((b"\x89HDF", b"CDF")):
         raise BadFile("el contenido no es NetCDF")
     try:
-        with netCDF4.Dataset("mem.nc", memory=raw) as ds:
+        with _HDF5, netCDF4.Dataset("mem.nc", memory=raw) as ds:
             when = ds["time"]
             got = netCDF4.num2date(when[0], when.units, only_use_cftime_datetimes=True)
             if (got.year, got.month, got.day) != (expected.year, expected.month, expected.day):

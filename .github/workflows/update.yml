@@ -1,0 +1,52 @@
+name: Actualizar datos
+on:
+  workflow_dispatch:
+    inputs:
+      accept: {description: "Día rechazado que se acepta a mano (AAAA-MM-DD)", required: false}
+  schedule:
+    - cron: "17 3,9,15,21 * * *"
+permissions:
+  contents: write
+  issues: write
+concurrency: {group: datos, cancel-in-progress: false}
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env: {GH_TOKEN: "${{ github.token }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13", cache: pip, cache-dependency-path: pipeline/pyproject.toml}
+      - run: pip install ./pipeline
+      - uses: actions/cache@v4
+        id: base
+        with: {path: base-1991-2020.npz, key: base-v1}
+      - if: steps.base.outputs.cache-hit != 'true'
+        run: gh release download base-v1 -p base-1991-2020.npz
+      - name: Restaurar los datos publicados
+        run: |
+          if git ls-remote --exit-code origin datos >/dev/null; then
+            git fetch -q --depth 1 origin datos && git worktree add -q datos FETCH_HEAD
+          else
+            mkdir datos && gh release download base-v1 -p events.zip && unzip -q events.zip -d datos
+          fi
+      - name: Buscar días nuevos
+        env: {ACCEPT: "${{ inputs.accept }}"}
+        run: |
+          set -o pipefail
+          python -m marcaliente.cli update --base base-1991-2020.npz --root datos ${ACCEPT:+--accept "$ACCEPT"} \
+            | tee informe.json "$GITHUB_STEP_SUMMARY"
+      - name: Publicar en la rama datos
+        run: |
+          [ "$(jq .changed informe.json)" = true ] || exit 0
+          mkdir nuevo && cp -r datos/index.json datos/events.json datos/layers datos/events nuevo/ && cd nuevo
+          git init -q -b datos
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Datos al $(jq -r .latest.date index.json)"
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" datos
+      - name: Avisos
+        if: always()
+        env: {JOB: "${{ job.status }}"}
+        run: bash .github/avisos.sh
