@@ -150,7 +150,7 @@ export async function startTrend(root: HTMLElement, days: Day[], demo = false) {
   link.href = outlook.url;
   link.textContent = `Comunicado Enfen N° ${outlook.number}-${outlook.year}`;
   $(".fuente").append(link, `, del ${longDate(outlook.date)}. Para avisos de lluvia consulta al Senamhi, y para emergencias, al Indeci.`);
-  at = Math.max(0, Math.min(SPAN, gap(FROM, today)));
+  at = Math.max(0, Math.min(SPAN, gap(FROM, days[days.length - 1].date))); // abre en el último día medido
   draw();
   $(".aviso-demo").hidden = !demo;
   root.hidden = false;

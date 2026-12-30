@@ -48,6 +48,7 @@ test("2027 se recorre día a día sin inventar cifras", async ({ page }) => {
   await page.goto("/?quieto");
   const s = page.locator("#tendencia");
   await expect(s).toBeVisible();
+  await expect(s.locator(".fecha")).toHaveText("21 de diciembre de 2026");
   await s.locator("input").evaluate((el: HTMLInputElement) => { el.value = "191"; el.dispatchEvent(new Event("input")); });
   await expect(s.locator(".fecha")).toHaveText("8 de enero de 2027");
   await expect(s.locator(".lectura div").nth(1)).toContainText("1983, misma fecha");
