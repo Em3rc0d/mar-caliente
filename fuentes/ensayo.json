@@ -1,0 +1,48 @@
+{
+  "primera": {
+    "rain": {
+      "changed": true,
+      "error": null,
+      "age_hours": 15.7,
+      "alert": false
+    },
+    "forecast": {
+      "changed": true,
+      "error": null,
+      "issued": "2026-12",
+      "alert": false
+    }
+  },
+  "segunda": {
+    "rain": {
+      "changed": false,
+      "error": null,
+      "age_hours": 15.7,
+      "alert": false
+    },
+    "forecast": {
+      "changed": false,
+      "error": null,
+      "issued": "2026-12",
+      "alert": false
+    }
+  },
+  "sin_internet": {
+    "rain": {
+      "changed": false,
+      "error": "CatalogFetchError: Failed to fetch dynamical.org STAC catalog from https://stac.dynamical.org/catalog.json: <urlopen error [Errno 111] Connection refused>",
+      "bad": false,
+      "age_hours": 15.7,
+      "alert": false
+    },
+    "forecast": {
+      "changed": false,
+      "error": "ProxyError: HTTPSConnectionPool(host='ftp.cpc.ncep.noaa.gov', port=443): Max retries exceeded with url: /NMME/realtime_anom/ENSMEAN/ (Caused by ProxyError('Unable to connect to proxy', NewConnectionError(\"HTTPSConnection(host='127.0.0.1', port=9): Failed to establish a new connection: [Errno 111] Co",
+      "bad": false,
+      "issued": "2026-12",
+      "alert": false
+    }
+  },
+  "segunda_igual": true,
+  "sin_internet_igual": true
+}
