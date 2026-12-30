@@ -1,0 +1,687 @@
+{
+ "hora": "2026-12-30T18:05:53+00:00",
+ "senamhi": {
+  "idesep": {
+   "url": "https://idesep.senamhi.gob.pe/geoserver/ows?service=WFS&version=1.0.0&request=GetCapabilities",
+   "robots": 404,
+   "permitido": true,
+   "estado": 200,
+   "tipo": "application/xml",
+   "tamano": null,
+   "modificado": null,
+   "final": "https://idesep.senamhi.gob.pe/geoserver/ows?service=WFS&version=1.0.0&request=GetCapabilities",
+   "bytes": 431488,
+   "segundos": 0.4,
+   "acceso": [
+    [
+     "Abstract",
+     "This is the reference implementation of WFS 1.0.0 and WFS 1.1.0, supports all WFS operations including Transaction."
+    ],
+    [
+     "Fees",
+     "NONE"
+    ],
+    [
+     "AccessConstraints",
+     "NONE"
+    ],
+    [
+     "Abstract",
+     "ANOMALIA DE PRECIPITACION - 1RA DECADA"
+    ],
+    [
+     "Abstract",
+     "ANOMALIA DE PRECIPITACION - 2DA DECADA"
+    ],
+    [
+     "Abstract",
+     "ANOMALIA DE PRECIPITACION - 3RA DECADA"
+    ]
+   ],
+   "numeros": [
+    1,
+    275,
+    275
+   ],
+   "ultimos": [
+    270,
+    271,
+    272,
+    273,
+    274,
+    275
+   ],
+   "espacios": {
+    "g_100_01": 276,
+    "monitoreo_meteorologico": 155,
+    "dhi-seh-sonics": 57,
+    "ispi": 31,
+    "g_09_02": 24,
+    "spc": 22,
+    "g_05_03": 18,
+    "g_05_02": 17,
+    "g_05_07": 17,
+    "g_05_04": 17,
+    "g_05_09": 17,
+    "g_05_08": 17
+   },
+   "otras": [
+    "g_aviso:view_aviso",
+    "g_aviso:view_aviso_aux",
+    "g_prono_pp_24h:view_aviso24h",
+    "g_100_02:AVISO_PRONOSTICO_FWI",
+    "g_umbrales:umbrales_precipitacion",
+    "g_dbphisis:aviso_hidro_priv",
+    "g_dbphisis:aviso_hidro_pub",
+    "monitoreo_meteorologico:prec_10_ac07d_all_points",
+    "monitoreo_meteorologico:prec_10_all_points",
+    "monitoreo_meteorologico:prec_10_char",
+    "monitoreo_meteorologico:prec_10_tops",
+    "monitoreo_meteorologico:prec_11_ac07d_all_points",
+    "monitoreo_meteorologico:prec_11_all_points",
+    "monitoreo_meteorologico:prec_11_char",
+    "monitoreo_meteorologico:prec_11_tops",
+    "monitoreo_meteorologico:prec_12_ac07d_all_points",
+    "monitoreo_meteorologico:prec_12_all_points",
+    "monitoreo_meteorologico:prec_12_char",
+    "monitoreo_meteorologico:prec_12_tops",
+    "monitoreo_meteorologico:prec_13_ac07d_all_points",
+    "monitoreo_meteorologico:prec_13_all_points",
+    "monitoreo_meteorologico:prec_13_char",
+    "monitoreo_meteorologico:prec_13_tops",
+    "monitoreo_meteorologico:prec_14_ac07d_all_points",
+    "monitoreo_meteorologico:prec_14_all_points",
+    "monitoreo_meteorologico:prec_14_char",
+    "monitoreo_meteorologico:prec_14_tops",
+    "monitoreo_meteorologico:prec_15_ac07d_all_points",
+    "monitoreo_meteorologico:prec_15_all_points",
+    "monitoreo_meteorologico:prec_15_char"
+   ]
+  },
+  "g_aviso:view_aviso": {
+   "url": "https://idesep.senamhi.gob.pe/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=g_aviso:view_aviso&outputFormat=application/json",
+   "robots": 404,
+   "permitido": true,
+   "estado": 200,
+   "tipo": "application/json;charset=UTF-8",
+   "tamano": null,
+   "modificado": null,
+   "final": "https://idesep.senamhi.gob.pe/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=g_aviso:view_aviso&outputFormat=application/json",
+   "bytes": 71,
+   "segundos": 0.2,
+   "elementos": 0,
+   "campos": [],
+   "valores": {},
+   "muestra": [],
+   "por_lugar": {
+    "tumbes": [],
+    "piura": [],
+    "chiclayo": [],
+    "chimbote": [],
+    "lima": [],
+    "pisco": [],
+    "ilo": []
+   }
+  },
+  "g_prono_pp_24h:view_aviso24h": {
+   "url": "https://idesep.senamhi.gob.pe/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=g_prono_pp_24h:view_aviso24h&outputFormat=application/json",
+   "robots": 404,
+   "permitido": true,
+   "estado": 200,
+   "tipo": "application/json;charset=UTF-8",
+   "tamano": null,
+   "modificado": null,
+   "final": "https://idesep.senamhi.gob.pe/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=g_prono_pp_24h:view_aviso24h&outputFormat=application/json",
+   "bytes": 2374780,
+   "segundos": 1.2,
+   "elementos": 9,
+   "campos": [
+    "gid",
+    "nivel",
+    "fecha",
+    "descripcio",
+    "recomendac",
+    "respons"
+   ],
+   "valores": {
+    "gid": [
+     [
+      "1",
+      1
+     ],
+     [
+      "2",
+      1
+     ],
+     [
+      "3",
+      1
+     ],
+     [
+      "4",
+      1
+     ],
+     [
+      "5",
+      1
+     ],
+     [
+      "6",
+      1
+     ],
+     [
+      "7",
+      1
+     ],
+     [
+      "8",
+      1
+     ],
+     [
+      "9",
+      1
+     ]
+    ],
+    "nivel": [
+     [
+      "Nivel 2",
+      4
+     ],
+     [
+      "Nivel 1",
+      2
+     ],
+     [
+      "Nivel 3",
+      2
+     ],
+     [
+      "Nivel 4",
+      1
+     ]
+    ],
+    "fecha": [
+     [
+      "2026-12-30Z",
+      9
+     ]
+    ],
+    "descripcio": [
+     [
+      "Ante el pronóstico de lluvias es probable la activación de quebradas de magnitud moderada en las zonas identificadas o alrededor de las mism",
+      9
+     ]
+    ],
+    "recomendac": [
+     [
+      "Estar atentos a la información oficial y seguir las instrucciones de las autoridades competentes.",
+      9
+     ]
+    ],
+    "respons": [
+     [
+      "HCAST",
+      9
+     ]
+    ]
+   },
+   "muestra": [
+    {
+     "gid": "7",
+     "nivel": "Nivel 3",
+     "fecha": "2026-12-30Z",
+     "descripcio": "Ante el pronóstico de lluvias es probable la activación de quebradas de magnitud moderada en las zonas identificadas o alrededor de las mism",
+     "recomendac": "Estar atentos a la información oficial y seguir las instrucciones de las autoridades competentes.",
+     "respons": "HCAST"
+    },
+    {
+     "gid": "8",
+     "nivel": "Nivel 1",
+     "fecha": "2026-12-30Z",
+     "descripcio": "Ante el pronóstico de lluvias es probable la activación de quebradas de magnitud moderada en las zonas identificadas o alrededor de las mism",
+     "recomendac": "Estar atentos a la información oficial y seguir las instrucciones de las autoridades competentes.",
+     "respons": "HCAST"
+    },
+    {
+     "gid": "9",
+     "nivel": "Nivel 2",
+     "fecha": "2026-12-30Z",
+     "descripcio": "Ante el pronóstico de lluvias es probable la activación de quebradas de magnitud moderada en las zonas identificadas o alrededor de las mism",
+     "recomendac": "Estar atentos a la información oficial y seguir las instrucciones de las autoridades competentes.",
+     "respons": "HCAST"
+    }
+   ],
+   "por_lugar": {
+    "tumbes": [
+     {
+      "gid": "3",
+      "nivel": "Nivel 4",
+      "fecha": "2026-12-30Z",
+      "descripcio": "Ante el pronóstico de lluvias es probable la activación de quebradas de magnitud moderada en las zonas identificadas o alrededor de las mism",
+      "recomendac": "Estar atentos a la información oficial y seguir las instrucciones de las autoridades competentes.",
+      "respons": "HCAST"
+     }
+    ],
+    "piura": [
+     {
+      "gid": "3",
+      "nivel": "Nivel 4",
+      "fecha": "2026-12-30Z",
+      "descripcio": "Ante el pronóstico de lluvias es probable la activación de quebradas de magnitud moderada en las zonas identificadas o alrededor de las mism",
+      "recomendac": "Estar atentos a la información oficial y seguir las instrucciones de las autoridades competentes.",
+      "respons": "HCAST"
+     }
+    ],
+    "chiclayo": [
+     {
+      "gid": "1",
+      "nivel": "Nivel 2",
+      "fecha": "2026-12-30Z",
+      "descripcio": "Ante el pronóstico de lluvias es probable la activación de quebradas de magnitud moderada en las zonas identificadas o alrededor de las mism",
+      "recomendac": "Estar atentos a la información oficial y seguir las instrucciones de las autoridades competentes.",
+      "respons": "HCAST"
+     }
+    ],
+    "chimbote": [
+     {
+      "gid": "8",
+      "nivel": "Nivel 1",
+      "fecha": "2026-12-30Z",
+      "descripcio": "Ante el pronóstico de lluvias es probable la activación de quebradas de magnitud moderada en las zonas identificadas o alrededor de las mism",
+      "recomendac": "Estar atentos a la información oficial y seguir las instrucciones de las autoridades competentes.",
+      "respons": "HCAST"
+     }
+    ],
+    "lima": [
+     {
+      "gid": "8",
+      "nivel": "Nivel 1",
+      "fecha": "2026-12-30Z",
+      "descripcio": "Ante el pronóstico de lluvias es probable la activación de quebradas de magnitud moderada en las zonas identificadas o alrededor de las mism",
+      "recomendac": "Estar atentos a la información oficial y seguir las instrucciones de las autoridades competentes.",
+      "respons": "HCAST"
+     }
+    ],
+    "pisco": [
+     {
+      "gid": "8",
+      "nivel": "Nivel 1",
+      "fecha": "2026-12-30Z",
+      "descripcio": "Ante el pronóstico de lluvias es probable la activación de quebradas de magnitud moderada en las zonas identificadas o alrededor de las mism",
+      "recomendac": "Estar atentos a la información oficial y seguir las instrucciones de las autoridades competentes.",
+      "respons": "HCAST"
+     }
+    ],
+    "ilo": [
+     {
+      "gid": "7",
+      "nivel": "Nivel 3",
+      "fecha": "2026-12-30Z",
+      "descripcio": "Ante el pronóstico de lluvias es probable la activación de quebradas de magnitud moderada en las zonas identificadas o alrededor de las mism",
+      "recomendac": "Estar atentos a la información oficial y seguir las instrucciones de las autoridades competentes.",
+      "respons": "HCAST"
+     }
+    ]
+   }
+  },
+  "g_dbphisis:aviso_hidro_pub": {
+   "url": "https://idesep.senamhi.gob.pe/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=g_dbphisis:aviso_hidro_pub&outputFormat=application/json",
+   "robots": 404,
+   "permitido": true,
+   "estado": 200,
+   "tipo": "application/json;charset=UTF-8",
+   "tamano": null,
+   "modificado": null,
+   "final": "https://idesep.senamhi.gob.pe/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=g_dbphisis:aviso_hidro_pub&outputFormat=application/json",
+   "bytes": 71,
+   "segundos": 0.2,
+   "elementos": 0,
+   "campos": [],
+   "valores": {},
+   "muestra": [],
+   "por_lugar": {
+    "tumbes": [],
+    "piura": [],
+    "chiclayo": [],
+    "chimbote": [],
+    "lima": [],
+    "pisco": [],
+    "ilo": []
+   }
+  }
+ },
+ "dengue": {
+  "sala": {
+   "url": "https://www.dge.gob.pe/sala-situacional-dengue/",
+   "robots": 200,
+   "permitido": true,
+   "estado": 200,
+   "tipo": "text/html; charset=UTF-8",
+   "tamano": null,
+   "modificado": "Fri, 31 Oct 2025 22:30:54 GMT",
+   "final": "https://app7.dge.gob.pe/maps/sala_metaxenica/",
+   "bytes": 99,
+   "segundos": 1.2,
+   "enlaces": []
+  },
+  "salas": {
+   "url": "https://www.dge.gob.pe/portalnuevo/sala-de-situacion/",
+   "robots": 200,
+   "permitido": true,
+   "estado": 200,
+   "tipo": "text/html; charset=UTF-8",
+   "tamano": "43635",
+   "modificado": null,
+   "final": "https://www.dge.gob.pe/portalnuevo/sala-de-situacion/",
+   "bytes": 254592,
+   "segundos": 4.3,
+   "enlaces": [
+    "http://www.dge.gob.pe/portal/docs/vigilancia/sala/2026/SE44/metales.pdf",
+    "https://app7.dge.gob.pe/maps/sala_influenza/",
+    "https://app7.dge.gob.pe/maps/sala_pfa/",
+    "https://app7.dge.gob.pe/maps/sala_sgb/",
+    "https://app7.dge.gob.pe/maps2/SITUACION-AH5.html",
+    "https://app7.dge.gob.pe/maps2/sala-Lesiones.html",
+    "https://app7.dge.gob.pe/maps2/sala-violencia.html",
+    "https://app7.dge.gob.pe/maps2/shiny_amarilla_web/",
+    "https://app7.dge.gob.pe/maps2/shiny_dengue_heatmap_web/",
+    "https://app7.dge.gob.pe/maps2/shiny_diabetes_web/",
+    "https://app7.dge.gob.pe/maps2/shiny_eda_web/",
+    "https://app7.dge.gob.pe/maps2/shiny_emp_web/",
+    "https://app7.dge.gob.pe/maps2/shiny_erct_web/",
+    "https://app7.dge.gob.pe/maps2/shiny_febriles_web/",
+    "https://app7.dge.gob.pe/maps2/shiny_fronteras_web/",
+    "https://app7.dge.gob.pe/maps2/shiny_gimmas_web/",
+    "https://app7.dge.gob.pe/maps2/shiny_influenza_web/",
+    "https://app7.dge.gob.pe/maps2/shiny_inmuno_web/",
+    "https://app7.dge.gob.pe/maps2/shiny_ira_web/",
+    "https://app7.dge.gob.pe/maps2/shiny_metaxenicas_web/",
+    "https://app7.dge.gob.pe/maps2/shiny_mm_mme_web/",
+    "https://app7.dge.gob.pe/maps2/shiny_mpox_web/",
+    "https://app7.dge.gob.pe/maps2/shiny_observatorio_web/",
+    "https://app7.dge.gob.pe/maps2/shiny_pfa_web/",
+    "https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/?enf=dengue",
+    "https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/?enf=leptospirosis",
+    "https://app7.dge.gob.pe/maps2/shiny_saludmental_web/",
+    "https://app7.dge.gob.pe/maps2/shiny_sgb_web/",
+    "https://app7.dge.gob.pe/maps2/shiny_vih_web/",
+    "https://app7.dge.gob.pe/maps2/shiny_wolbachia_web/"
+   ]
+  },
+  "tablero": {
+   "url": "https://app7.dge.gob.pe/maps2/sala_diaria_dengue.html",
+   "robots": 503,
+   "permitido": false,
+   "enlaces": []
+  },
+  "pdf_se51": {
+   "url": "https://www.dge.gob.pe/portal/docs/vigilancia/sala/2026/SE51/dengue.pdf",
+   "robots": 200,
+   "permitido": true,
+   "cortado": true,
+   "estado": 200,
+   "tipo": "text/html; charset=UTF-8",
+   "tamano": "44196",
+   "modificado": null,
+   "final": "https://www.dge.gob.pe/portalnuevo/",
+   "bytes": 65536,
+   "segundos": 5.3,
+   "es_pdf": false
+  },
+  "pdf_se50": {
+   "url": "https://www.dge.gob.pe/portal/docs/vigilancia/sala/2026/SE50/dengue.pdf",
+   "robots": 200,
+   "permitido": true,
+   "cortado": true,
+   "estado": 200,
+   "tipo": "text/html; charset=UTF-8",
+   "tamano": "44196",
+   "modificado": null,
+   "final": "https://www.dge.gob.pe/portalnuevo/",
+   "bytes": 65536,
+   "segundos": 5.1,
+   "es_pdf": false
+  },
+  "pdf_se49": {
+   "url": "https://www.dge.gob.pe/portal/docs/vigilancia/sala/2026/SE49/dengue.pdf",
+   "robots": 200,
+   "permitido": true,
+   "cortado": true,
+   "estado": 200,
+   "tipo": "application/pdf",
+   "tamano": "18553764",
+   "modificado": "Tue, 22 Dec 2026 19:47:38 GMT",
+   "final": "https://www.dge.gob.pe/portal/docs/vigilancia/sala/2026/SE49/dengue.pdf",
+   "bytes": 65536,
+   "segundos": 6.7,
+   "es_pdf": true
+  },
+  "pdf_se48": {
+   "url": "https://www.dge.gob.pe/portal/docs/vigilancia/sala/2026/SE48/dengue.pdf",
+   "robots": 200,
+   "permitido": true,
+   "cortado": true,
+   "estado": 200,
+   "tipo": "application/pdf",
+   "tamano": "15445687",
+   "modificado": "Thu, 17 Dec 2026 20:12:29 GMT",
+   "final": "https://www.dge.gob.pe/portal/docs/vigilancia/sala/2026/SE48/dengue.pdf",
+   "bytes": 65536,
+   "segundos": 5.8,
+   "es_pdf": true
+  },
+  "pdf_se47": {
+   "url": "https://www.dge.gob.pe/portal/docs/vigilancia/sala/2026/SE47/dengue.pdf",
+   "robots": 200,
+   "permitido": true,
+   "cortado": true,
+   "estado": 200,
+   "tipo": "application/pdf",
+   "tamano": "12013518",
+   "modificado": "Fri, 11 Dec 2026 14:01:14 GMT",
+   "final": "https://www.dge.gob.pe/portal/docs/vigilancia/sala/2026/SE47/dengue.pdf",
+   "bytes": 65536,
+   "segundos": 8.9,
+   "es_pdf": true
+  },
+  "pdf_se46": {
+   "url": "https://www.dge.gob.pe/portal/docs/vigilancia/sala/2026/SE46/dengue.pdf",
+   "robots": 200,
+   "permitido": true,
+   "error": "ConnectTimeout: HTTPSConnectionPool(host='www.dge.gob.pe', port=443): Max retries exceeded with url: /portal/docs/vigilancia/sala/2026/SE46/dengue.pdf (Caused by ConnectTimeout",
+   "bytes": 0,
+   "segundos": 20.4,
+   "es_pdf": false
+  },
+  "pdf_se45": {
+   "url": "https://www.dge.gob.pe/portal/docs/vigilancia/sala/2026/SE45/dengue.pdf",
+   "robots": 200,
+   "permitido": true,
+   "cortado": true,
+   "estado": 200,
+   "tipo": "text/html; charset=UTF-8",
+   "tamano": "44196",
+   "modificado": null,
+   "final": "https://www.dge.gob.pe/portalnuevo/",
+   "bytes": 65536,
+   "segundos": 6.5,
+   "es_pdf": false
+  },
+  "pdf_se44": {
+   "url": "https://www.dge.gob.pe/portal/docs/vigilancia/sala/2026/SE44/dengue.pdf",
+   "robots": 200,
+   "permitido": true,
+   "cortado": true,
+   "estado": 200,
+   "tipo": "application/pdf",
+   "tamano": "12077269",
+   "modificado": "Wed, 18 Nov 2026 13:42:25 GMT",
+   "final": "https://www.dge.gob.pe/portal/docs/vigilancia/sala/2026/SE44/dengue.pdf",
+   "bytes": 65536,
+   "segundos": 6.8,
+   "es_pdf": true
+  },
+  "pdf_se43": {
+   "url": "https://www.dge.gob.pe/portal/docs/vigilancia/sala/2026/SE43/dengue.pdf",
+   "robots": 200,
+   "permitido": true,
+   "cortado": true,
+   "estado": 200,
+   "tipo": "application/pdf",
+   "tamano": "5701587",
+   "modificado": "Mon, 09 Nov 2026 21:57:19 GMT",
+   "final": "https://www.dge.gob.pe/portal/docs/vigilancia/sala/2026/SE43/dengue.pdf",
+   "bytes": 65536,
+   "segundos": 8.4,
+   "es_pdf": true
+  },
+  "pdf_se42": {
+   "url": "https://www.dge.gob.pe/portal/docs/vigilancia/sala/2026/SE42/dengue.pdf",
+   "robots": 200,
+   "permitido": true,
+   "cortado": true,
+   "estado": 200,
+   "tipo": "application/pdf",
+   "tamano": "5962079",
+   "modificado": "Tue, 03 Nov 2026 14:41:38 GMT",
+   "final": "https://www.dge.gob.pe/portal/docs/vigilancia/sala/2026/SE42/dengue.pdf",
+   "bytes": 65536,
+   "segundos": 5.7,
+   "es_pdf": true
+  },
+  "pdf_elegido": {
+   "semana": 49,
+   "url": "https://www.dge.gob.pe/portal/docs/vigilancia/sala/2026/SE49/dengue.pdf",
+   "robots": 200,
+   "permitido": true,
+   "cortado": true,
+   "estado": 200,
+   "tipo": "application/pdf",
+   "tamano": "18553764",
+   "modificado": "Tue, 22 Dec 2026 19:47:38 GMT",
+   "final": "https://www.dge.gob.pe/portal/docs/vigilancia/sala/2026/SE49/dengue.pdf",
+   "bytes": 1900544,
+   "segundos": 151.6,
+   "completo": false
+  }
+ },
+ "air": {
+  "metar": {
+   "url": "https://aviationweather.gov/api/data/metar?ids=SPME,SPYL,SPUR,SPHI,SPEO,SPRU,SPJC,SPSO,SPLO&format=json&hours=24",
+   "robots": 404,
+   "permitido": true,
+   "estado": 200,
+   "tipo": "application/json; charset=utf-8",
+   "tamano": null,
+   "modificado": null,
+   "final": "https://aviationweather.gov/api/data/metar?ids=SPME,SPYL,SPUR,SPHI,SPEO,SPRU,SPJC,SPSO,SPLO&format=json&hours=24",
+   "bytes": 76841,
+   "segundos": 0.3,
+   "claves": [
+    "icaoId",
+    "receiptTime",
+    "obsTime",
+    "reportTime",
+    "temp",
+    "dewp",
+    "wdir",
+    "wspd",
+    "visib",
+    "altim",
+    "qcField",
+    "metarType",
+    "rawOb",
+    "lat",
+    "lon",
+    "elev",
+    "name",
+    "cover",
+    "clouds",
+    "fltCat"
+   ],
+   "estaciones": {
+    "SPLO": {
+     "n": 9,
+     "ultimo": [
+      "2026-12-30T18:00:00.000Z",
+      29
+     ],
+     "min": 26,
+     "max": 29
+    },
+    "SPUR": {
+     "n": 24,
+     "ultimo": [
+      "2026-12-30T18:00:00.000Z",
+      32
+     ],
+     "min": 25,
+     "max": 32
+    },
+    "SPYL": {
+     "n": 16,
+     "ultimo": [
+      "2026-12-30T18:00:00.000Z",
+      31
+     ],
+     "min": 26,
+     "max": 32
+    },
+    "SPME": {
+     "n": 16,
+     "ultimo": [
+      "2026-12-30T18:00:00.000Z",
+      31
+     ],
+     "min": 26,
+     "max": 32
+    },
+    "SPJC": {
+     "n": 25,
+     "ultimo": [
+      "2026-12-30T18:00:00.000Z",
+      29
+     ],
+     "min": 26,
+     "max": 30
+    },
+    "SPHI": {
+     "n": 24,
+     "ultimo": [
+      "2026-12-30T18:00:00.000Z",
+      33
+     ],
+     "min": 28,
+     "max": 34
+    },
+    "SPRU": {
+     "n": 24,
+     "ultimo": [
+      "2026-12-30T18:00:00.000Z",
+      30
+     ],
+     "min": 27,
+     "max": 31
+    },
+    "SPSO": {
+     "n": 24,
+     "ultimo": [
+      "2026-12-30T18:00:00.000Z",
+      30
+     ],
+     "min": 25,
+     "max": 30
+    },
+    "SPEO": {
+     "n": 9,
+     "ultimo": [
+      "2026-12-30T18:00:00.000Z",
+      30
+     ],
+     "min": 28,
+     "max": 30
+    }
+   }
+  }
+ }
+}
