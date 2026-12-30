@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.13"}
       - run: pip install -q requests pypdf shapely "dynamical-catalog>=0.8"
-      - run: python fuentes/probar.py fuentes/informe.json
+      - run: timeout 480 python fuentes/probar.py fuentes/informe.json || true
       - name: Guardar el informe en esta rama
         run: |
           git config user.name "github-actions[bot]"

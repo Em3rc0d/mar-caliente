@@ -131,18 +131,18 @@ def dengue():
         info["enlaces"] = sorted({x for x in re.findall(r"(?:href|src)=[\"']([^\"']+)", h) if re.search(r"dengue|SE\d\d|app\d|powerbi|shiny|\.csv|\.xls", x, re.I)})[:30]
         out[k] = info
     import pypdf
+    hay = None
     for w in range(51, 41, -1):
-        i, b = get(f"https://www.dge.gob.pe/portal/docs/vigilancia/sala/2026/SE{w}/dengue.pdf")
-        if b[:4] == b"%PDF":
-            i["completo"] = b.rstrip().endswith(b"%%EOF")
-            if not i["completo"]:
-                out[f"pdf_se{w}"] = i
-                continue
+        u = f"https://www.dge.gob.pe/portal/docs/vigilancia/sala/2026/SE{w}/dengue.pdf"
+        i, b = get(u, limit=4)  # solo cabeceras y primeros bytes
+        i["es_pdf"] = b[:4] == b"%PDF"; out[f"pdf_se{w}"] = i
+        if i["es_pdf"] and not hay: hay = (w, u)
+    if hay:
+        i, b = get(hay[1]); i["completo"] = b.rstrip().endswith(b"%%EOF")
+        if i["completo"]:
             t = "\n".join(p.extract_text() or "" for p in pypdf.PdfReader(io.BytesIO(b)).pages)
             i["texto"] = re.sub(r"[ \t]+", " ", t)[:3500]
-            out[f"pdf_se{w}"] = i
-            break
-        out[f"pdf_se{w}"] = {"estado": i.get("estado"), "final": i.get("final")}
+        out["pdf_elegido"] = {"semana": hay[0], **i}
     return out
 
 
@@ -165,7 +165,7 @@ def air():
 
 
 result = {"hora": datetime.now(timezone.utc).isoformat(timespec="seconds")}
-for f in (rain, compare_rain, senamhi, dengue, air):
+for f in (senamhi, dengue, air):
     try: result[f.__name__] = f()
     except Exception: result[f.__name__] = {"fallo": traceback.format_exc()[-900:]}
-json.dump(result, open(sys.argv[1], "w"), ensure_ascii=False, indent=1, default=str)
+    json.dump(result, open(sys.argv[1], "w"), ensure_ascii=False, indent=1, default=str)
