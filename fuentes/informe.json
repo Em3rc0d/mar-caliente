@@ -1,0 +1,375 @@
+{
+ "hora": "2026-12-30T17:46:51+00:00",
+ "rain": {
+  "nasa-imerg-analysis-early": {
+   "ultimo": "2026-12-30T12:30:00.000000000",
+   "retraso_h": 5.3,
+   "forma": {
+    "time": 48,
+    "latitude": 220,
+    "longitude": 160
+   },
+   "trozos": "(1440, 100, 100)",
+   "faltan": 0.0,
+   "medias_horas_incompletas": 0,
+   "mm_24h": {
+    "tumbes": 1.0,
+    "piura": 13.6,
+    "chiclayo": 0.0,
+    "chimbote": 0.3,
+    "lima": 0.0,
+    "pisco": 0.0,
+    "ilo": 0.1
+   },
+   "max_24h": 149.5,
+   "atributos": {
+    "dataset_id": "nasa-imerg-analysis-early",
+    "dataset_version": "0.1.0",
+    "name": "NASA IMERG analysis, early",
+    "description": "Global half-hourly precipitation from NASA GPM IMERG Early Run, version 07.",
+    "attribution": "NASA GPM IMERG data processed by dynamical.org from NASA GES DISC and PPS archives.",
+    "license": "CC-BY-4.0",
+    "spatial_domain": "Global",
+    "spatial_resolution": "0.1 degrees (~10km)",
+    "time_domain": "1998-01-01 00:00:00 UTC to Present",
+    "time_resolution": "30 minutes"
+   },
+   "segundos": 3.8
+  },
+  "nasa-imerg-analysis-late": {
+   "ultimo": "2026-12-30T01:30:00.000000000",
+   "retraso_h": 16.3,
+   "forma": {
+    "time": 48,
+    "latitude": 220,
+    "longitude": 160
+   },
+   "trozos": "(1440, 100, 100)",
+   "faltan": 0.0,
+   "medias_horas_incompletas": 0,
+   "mm_24h": {
+    "tumbes": 28.6,
+    "piura": 19.1,
+    "chiclayo": 0.0,
+    "chimbote": 0.8,
+    "lima": 0.0,
+    "pisco": 0.0,
+    "ilo": 0.6
+   },
+   "max_24h": 227.1,
+   "atributos": {
+    "dataset_id": "nasa-imerg-analysis-late",
+    "dataset_version": "0.1.0",
+    "name": "NASA IMERG analysis, late",
+    "description": "Global half-hourly precipitation from NASA GPM IMERG Late Run, version 07.",
+    "attribution": "NASA GPM IMERG data processed by dynamical.org from NASA GES DISC and PPS archives.",
+    "license": "CC-BY-4.0",
+    "spatial_domain": "Global",
+    "spatial_resolution": "0.1 degrees (~10km)",
+    "time_domain": "1998-01-01 00:00:00 UTC to Present",
+    "time_resolution": "30 minutes"
+   },
+   "segundos": 3.1
+  }
+ },
+ "compare_rain": {
+  "fin": "2026-12-30T01:30:00.000000000",
+  "rapida": {
+   "tumbes": 39.2,
+   "piura": 20.6,
+   "chiclayo": 0.0,
+   "chimbote": 1.2,
+   "lima": 0.0,
+   "pisco": 0.0,
+   "ilo": 0.5
+  },
+  "tardia": {
+   "tumbes": 28.6,
+   "piura": 19.1,
+   "chiclayo": 0.0,
+   "chimbote": 0.8,
+   "lima": 0.0,
+   "pisco": 0.0,
+   "ilo": 0.6
+  }
+ },
+ "senamhi": {
+  "idesep": {
+   "url": "https://idesep.senamhi.gob.pe/geoserver/ows?service=WFS&version=1.0.0&request=GetCapabilities",
+   "robots": 404,
+   "permitido": true,
+   "estado": 200,
+   "tipo": "application/xml",
+   "tamano": null,
+   "modificado": null,
+   "final": "https://idesep.senamhi.gob.pe/geoserver/ows?service=WFS&version=1.0.0&request=GetCapabilities",
+   "bytes": 431488,
+   "segundos": 0.3,
+   "acceso": [
+    [
+     "Abstract",
+     "This is the reference implementation of WFS 1.0.0 and WFS 1.1.0, supports all WFS operations including Transaction."
+    ],
+    [
+     "Fees",
+     "NONE"
+    ],
+    [
+     "AccessConstraints",
+     "NONE"
+    ],
+    [
+     "Abstract",
+     "ANOMALIA DE PRECIPITACION - 1RA DECADA"
+    ],
+    [
+     "Abstract",
+     "ANOMALIA DE PRECIPITACION - 2DA DECADA"
+    ],
+    [
+     "Abstract",
+     "ANOMALIA DE PRECIPITACION - 3RA DECADA"
+    ]
+   ],
+   "numeros": [
+    1,
+    275,
+    275
+   ],
+   "ultimos": [
+    270,
+    271,
+    272,
+    273,
+    274,
+    275
+   ],
+   "espacios": {
+    "g_100_01": 276,
+    "monitoreo_meteorologico": 155,
+    "dhi-seh-sonics": 57,
+    "ispi": 31,
+    "g_09_02": 24,
+    "spc": 22,
+    "g_05_03": 18,
+    "g_05_02": 17,
+    "g_05_07": 17,
+    "g_05_04": 17,
+    "g_05_09": 17,
+    "g_05_08": 17
+   },
+   "otras": [
+    "g_aviso:view_aviso",
+    "g_aviso:view_aviso_aux",
+    "g_prono_pp_24h:view_aviso24h",
+    "g_100_02:AVISO_PRONOSTICO_FWI",
+    "g_umbrales:umbrales_precipitacion",
+    "g_dbphisis:aviso_hidro_priv",
+    "g_dbphisis:aviso_hidro_pub",
+    "monitoreo_meteorologico:prec_10_ac07d_all_points",
+    "monitoreo_meteorologico:prec_10_all_points",
+    "monitoreo_meteorologico:prec_10_char",
+    "monitoreo_meteorologico:prec_10_tops",
+    "monitoreo_meteorologico:prec_11_ac07d_all_points",
+    "monitoreo_meteorologico:prec_11_all_points",
+    "monitoreo_meteorologico:prec_11_char",
+    "monitoreo_meteorologico:prec_11_tops",
+    "monitoreo_meteorologico:prec_12_ac07d_all_points",
+    "monitoreo_meteorologico:prec_12_all_points",
+    "monitoreo_meteorologico:prec_12_char",
+    "monitoreo_meteorologico:prec_12_tops",
+    "monitoreo_meteorologico:prec_13_ac07d_all_points",
+    "monitoreo_meteorologico:prec_13_all_points",
+    "monitoreo_meteorologico:prec_13_char",
+    "monitoreo_meteorologico:prec_13_tops",
+    "monitoreo_meteorologico:prec_14_ac07d_all_points",
+    "monitoreo_meteorologico:prec_14_all_points",
+    "monitoreo_meteorologico:prec_14_char",
+    "monitoreo_meteorologico:prec_14_tops",
+    "monitoreo_meteorologico:prec_15_ac07d_all_points",
+    "monitoreo_meteorologico:prec_15_all_points",
+    "monitoreo_meteorologico:prec_15_char"
+   ]
+  },
+  "aviso274": {
+   "url": "https://idesep.senamhi.gob.pe/geoserver/g_100_01/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=g_100_01:aviso274&outputFormat=application/json",
+   "robots": 404,
+   "permitido": true,
+   "estado": 200,
+   "tipo": "application/json;charset=UTF-8",
+   "tamano": null,
+   "modificado": null,
+   "final": "https://idesep.senamhi.gob.pe/geoserver/g_100_01/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=g_100_01:aviso274&outputFormat=application/json",
+   "bytes": 2323664,
+   "segundos": 1.5,
+   "elementos": 1,
+   "geometria": "MultiPolygon",
+   "atributos": [
+    {
+     "nivel": "Nivel 1",
+     "n_aviso": "None",
+     "f_emi": "None",
+     "cod_fen": "None",
+     "fenomeno": "None",
+     "fech_ini": "None",
+     "fech_fin": "None",
+     "hr_ini": "None",
+     "hr_fin": "None",
+     "periodo": "0",
+     "respons": "None"
+    }
+   ]
+  },
+  "aviso275": {
+   "url": "https://idesep.senamhi.gob.pe/geoserver/g_100_01/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=g_100_01:aviso275&outputFormat=application/json",
+   "robots": 404,
+   "permitido": true,
+   "estado": 200,
+   "tipo": "application/json;charset=UTF-8",
+   "tamano": null,
+   "modificado": null,
+   "final": "https://idesep.senamhi.gob.pe/geoserver/g_100_01/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=g_100_01:aviso275&outputFormat=application/json",
+   "bytes": 2323664,
+   "segundos": 0.8,
+   "elementos": 1,
+   "geometria": "MultiPolygon",
+   "atributos": [
+    {
+     "nivel": "Nivel 1",
+     "n_aviso": "None",
+     "f_emi": "None",
+     "cod_fen": "None",
+     "fenomeno": "None",
+     "fech_ini": "None",
+     "fech_fin": "None",
+     "hr_ini": "None",
+     "hr_fin": "None",
+     "periodo": "0",
+     "respons": "None"
+    }
+   ]
+  }
+ },
+ "dengue": {
+  "fallo": "ib/python3.13/site-packages/pypdf/_reader.py\", line 168, in __init__\n    self._initialize_stream(stream)\n    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^\n  File \"/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/pypdf/_reader.py\", line 192, in _initialize_stream\n    self.read(stream)\n    ~~~~~~~~~^^^^^^^^\n  File \"/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/pypdf/_reader.py\", line 842, in read\n    self._find_eof_marker(stream)\n    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^\n  File \"/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/pypdf/_reader.py\", line 992, in _find_eof_marker\n    line = read_previous_line(stream)\n  File \"/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/pypdf/_utils.py\", line 418, in read_previous_line\n    raise PdfStreamError(STREAM_TRUNCATED_PREMATURELY)\npypdf.errors.PdfStreamError: Stream has ended unexpectedly\n"
+ },
+ "air": {
+  "metar": {
+   "url": "https://aviationweather.gov/api/data/metar?ids=SPME,SPYL,SPUR,SPHI,SPEO,SPRU,SPJC,SPSO,SPLO&format=json&hours=24",
+   "robots": 404,
+   "permitido": true,
+   "estado": 200,
+   "tipo": "application/json; charset=utf-8",
+   "tamano": null,
+   "modificado": null,
+   "final": "https://aviationweather.gov/api/data/metar?ids=SPME,SPYL,SPUR,SPHI,SPEO,SPRU,SPJC,SPSO,SPLO&format=json&hours=24",
+   "bytes": 76877,
+   "segundos": 6.6,
+   "claves": [
+    "icaoId",
+    "receiptTime",
+    "obsTime",
+    "reportTime",
+    "temp",
+    "dewp",
+    "wdir",
+    "wspd",
+    "visib",
+    "altim",
+    "qcField",
+    "metarType",
+    "rawOb",
+    "lat",
+    "lon",
+    "elev",
+    "name",
+    "cover",
+    "clouds",
+    "fltCat"
+   ],
+   "estaciones": {
+    "SPJC": {
+     "n": 25,
+     "ultimo": [
+      "2026-12-30T17:00:00.000Z",
+      30
+     ],
+     "min": 26,
+     "max": 30
+    },
+    "SPLO": {
+     "n": 9,
+     "ultimo": [
+      "2026-12-30T17:00:00.000Z",
+      28
+     ],
+     "min": 26,
+     "max": 28
+    },
+    "SPME": {
+     "n": 16,
+     "ultimo": [
+      "2026-12-30T17:00:00.000Z",
+      32
+     ],
+     "min": 26,
+     "max": 32
+    },
+    "SPHI": {
+     "n": 24,
+     "ultimo": [
+      "2026-12-30T17:00:00.000Z",
+      32
+     ],
+     "min": 28,
+     "max": 34
+    },
+    "SPRU": {
+     "n": 24,
+     "ultimo": [
+      "2026-12-30T17:00:00.000Z",
+      31
+     ],
+     "min": 27,
+     "max": 31
+    },
+    "SPUR": {
+     "n": 24,
+     "ultimo": [
+      "2026-12-30T17:00:00.000Z",
+      32
+     ],
+     "min": 25,
+     "max": 32
+    },
+    "SPEO": {
+     "n": 9,
+     "ultimo": [
+      "2026-12-30T17:00:00.000Z",
+      30
+     ],
+     "min": 28,
+     "max": 30
+    },
+    "SPYL": {
+     "n": 16,
+     "ultimo": [
+      "2026-12-30T17:00:00.000Z",
+      32
+     ],
+     "min": 26,
+     "max": 32
+    },
+    "SPSO": {
+     "n": 24,
+     "ultimo": [
+      "2026-12-30T17:00:00.000Z",
+      30
+     ],
+     "min": 25,
+     "max": 31
+    }
+   }
+  }
+ }
+}
