@@ -1,0 +1,29 @@
+"""Datos INVENTADOS para diseñar la web sin conexión. Se marcan con demo:true y nunca se publican."""
+import json, sys
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).parents[2] / "pipeline"))
+from marcaliente.grid import LATS, LONS
+from marcaliente.source import Remote
+from marcaliente.store import Store
+
+root = Path(__file__).parents[1] / "public/datos"
+rng = np.random.default_rng(7)
+lat, lon = LATS[:, None], LONS[None, :]
+ola = lambda: sum(rng.normal() * np.sin(lat * rng.uniform(.05, .5) + lon * rng.uniform(.03, .3) + rng.uniform(0, 6)) for _ in range(9)) / 3
+ruido = [ola() for _ in range(4)]
+s, inicio = Store(root), date(2026, 1, 1)
+for i in range(355):
+    d = inicio + timedelta(days=i)
+    if date(2026, 8, 10) <= d <= date(2026, 8, 14):
+        continue  # un hueco, para ver cómo se muestra
+    k = 1 / (1 + np.exp(-(i - 170) / 45))
+    lengua = np.exp(-((lat + 2) / (4 + 5 * np.clip((lon - 230) / 60, 0, 1))) ** 2) * np.clip((lon - 185) / 95, 0, 1) ** 1.3
+    a = 7.2 * k * lengua - .6 * (1 - k) + .45 * sum(r * np.sin(i / 23 + j) for j, r in enumerate(ruido))
+    s.put(Remote(d, "final" if i < 341 else "preliminary", "prueba", ""), "prueba", "", a.astype("f4"), a.size)
+s.write(datetime.now(timezone.utc))
+f = root / "index.json"
+x = json.loads(f.read_text()); x["demo"] = True; f.write_text(json.dumps(x))

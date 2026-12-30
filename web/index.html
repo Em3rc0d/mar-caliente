@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es-PE">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#c4d1d1" />
+    <meta name="description" content="Mira cuánto se ha calentado el mar frente al Perú durante El Niño, con datos de la NOAA." />
+    <title>Mar Caliente: El Niño visto desde el Perú</title>
+  </head>
+  <body>
+    <p id="demo" hidden>Datos de prueba inventados. No muestran el mar real.</p>
+    <main>
+      <header>
+        <p class="marca">Mar Caliente</p>
+        <h1 id="titular">Cargando el mar…</h1>
+        <p class="cuando"><strong id="fecha"></strong> <span id="etapa" hidden>Dato preliminar</span></p>
+      </header>
+      <div class="escena">
+        <canvas id="globo" tabindex="0" role="img" aria-label="Globo del Pacífico coloreado según cuánto se aleja el mar de su temperatura normal"></canvas>
+        <div class="zoom">
+          <button id="acercar" aria-label="Acercar">+</button>
+          <button id="alejar" aria-label="Alejar">−</button>
+        </div>
+      </div>
+      <section id="tiempo" aria-label="Línea de tiempo">
+        <div class="cinta">
+          <canvas aria-hidden="true"></canvas>
+          <input type="range" min="0" value="0" aria-label="Fecha" />
+        </div>
+        <div class="months" aria-hidden="true"></div>
+        <div class="controles">
+          <button id="recorrer">Recorrer 2026</button>
+          <div class="leyenda">
+            <div id="rampa"></div>
+            <div class="marcas"><span style="left:0">−4</span><span style="left:28.6%">normal</span><span style="left:57.1%">+4</span><span style="left:100%">+10 °C</span></div>
+          </div>
+        </div>
+        <p id="error" role="alert" hidden></p>
+        <p id="frescura"></p>
+        <p id="ayuda">«Normal» es el promedio de cada fecha entre 1991 y 2020. La cinta mide el mar entre 0° y 10° sur, frente a Ecuador y el norte del Perú.</p>
+        <p>Fuente: NOAA OISST v2.1. La temperatura del mar no indica por sí sola si habrá lluvias o inundaciones en tu zona.</p>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

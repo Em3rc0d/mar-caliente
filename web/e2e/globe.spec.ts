@@ -1,0 +1,45 @@
+import { expect, test } from "@playwright/test";
+
+const noOverflow = (page: import("@playwright/test").Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+
+test("en celular se ven el globo, la fecha y el titular", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("/?quieto");
+  await expect(page.locator("#titular")).toContainText("más caliente de lo normal");
+  await expect(page.locator("#fecha")).toHaveText("21 de diciembre de 2026");
+  await expect(page.locator("#globo:not(.flat)")).toBeVisible();
+  await expect(page.locator("#demo")).toBeVisible();
+  expect(await noOverflow(page)).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test("sin WebGL aparece el mapa plano con los mismos datos", async ({ page }) => {
+  await page.addInitScript(() => {
+    const get = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...rest: unknown[]) {
+      return type.startsWith("webgl") ? null : (get as Function).call(this, type, ...rest);
+    } as never;
+  });
+  await page.goto("/?quieto");
+  await expect(page.locator("#globo.flat")).toBeVisible();
+  await expect(page.locator("#titular")).toContainText("más caliente de lo normal");
+  expect(await noOverflow(page)).toBe(true);
+});
+
+test("el teclado cruza un hueco y dice la fecha real", async ({ page }) => {
+  await page.goto("/?quieto");
+  await expect(page.locator("#fecha")).toHaveText("21 de diciembre de 2026");
+  const range = page.getByLabel("Fecha", { exact: true });
+  await range.evaluate((el: HTMLInputElement) => { el.value = "220"; el.dispatchEvent(new Event("input")); });
+  await expect(page.locator("#fecha")).toHaveText("9 de agosto de 2026");
+  await range.press("ArrowRight");
+  await expect(page.locator("#fecha")).toHaveText("15 de agosto de 2026");
+});
+
+test("si faltan los datos, la página dice qué hacer", async ({ page }) => {
+  await page.route("**/index.json", (r) => r.abort());
+  await page.goto("/");
+  await expect(page.locator("#titular")).toHaveText("No se pudieron cargar los datos del mar");
+});
