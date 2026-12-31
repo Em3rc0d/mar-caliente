@@ -11,13 +11,27 @@ export const PLACES = [
   { id: "ilo", name: "Ilo", to: "a", lat: -17.64, lon: -71.4 },
   { id: "norte", name: "Ecuador y el norte del Perú", to: "a", lat: -5, lon: -85 },
 ] as const;
-export type PlaceId = (typeof PLACES)[number]["id"];
+export type PlaceId = (typeof PLACES)[number]["id"] | "mio";
+export interface Place { id: PlaceId; name: string; to: string; lat: number; lon: number }
+
+/** El mar más cercano a donde vive la persona: un puerto conocido o la serie de un punto de costa. */
+export interface Mine { name: string; lat: number; lon: number; port: PlaceId | null; values: Map<string, number> | null }
+let mine: Mine | null = null;
+export const setMine = (m: Mine | null) => { mine = m; };
+/** Con qué nombre están sus datos en index.json, normals.json y events.json. */
+const source = (id: PlaceId): PlaceId | null => (id === "mio" ? mine?.port ?? null : id);
+export const hasPast = (id: PlaceId) => source(id) !== null;
 export type Normals = Partial<Record<PlaceId, (number | null)[]>>;
 
-export const place = (id: PlaceId) => PLACES.find((p) => p.id === id)!;
-export const isPlace = (id: string | null): id is PlaceId => PLACES.some((p) => p.id === id);
+export const place = (id: PlaceId): Place => (id === "mio" ? { id, name: mine!.name, to: "a", lat: mine!.lat, lon: mine!.lon } : PLACES.find((p) => p.id === id)!);
+/** «frente a Paita», «frente al Callao» o «más cercano a Comas». */
+export const facing = (id: PlaceId) => (id === "mio" ? `más cercano a ${place(id).name}` : `frente ${place(id).to} ${place(id).name}`);
+export const isPlace = (id: string | null): id is Exclude<PlaceId, "mio"> => PLACES.some((p) => p.id === id);
 
-export const anomalyAt = (day: Day, id: PlaceId): number | null => (id === "norte" ? day.nino12 : day.coast[id]) ?? null;
+export function anomalyAt(day: Day, id: PlaceId): number | null {
+  const from = source(id);
+  return (from === null ? mine?.values?.get(day.date) : from === "norte" ? day.nino12 : day.coast[from]) ?? null;
+}
 
 export const degrees = (v: number) =>
   new Intl.NumberFormat("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(Math.abs(v));
@@ -29,20 +43,21 @@ export function ending(v: number | null): string {
   return `está ${degrees(v)} °C más ${v > 0 ? "caliente" : "frío"} de lo normal`;
 }
 
-export const sentence = (id: PlaceId, v: number | null) => `El mar frente ${place(id).to} ${place(id).name} ${ending(v)}`;
+export const sentence = (id: PlaceId, v: number | null) => `El mar ${facing(id)} ${ending(v)}`;
 
 /** 0-365 con el 29 de febrero siempre en 59, igual que en Python. */
 const dayOfYear = (date: string) => Math.round((Date.parse(`2000${date.slice(4)}`) - Date.parse("2000-01-01")) / 86_400_000);
 
 export function facts(day: Day, id: PlaceId, normals: Normals | null) {
-  const normal = normals?.[id]?.[dayOfYear(day.date)] ?? null, anomaly = anomalyAt(day, id);
+  const normal = normals?.[source(id) ?? "mio"]?.[dayOfYear(day.date)] ?? null, anomaly = anomalyAt(day, id);
   const show = (v: number | null) => (v === null ? "Sin dato" : `${v < 0 ? "−" : ""}${degrees(v)} °C`);
   return { sst: show(normal === null || anomaly === null ? null : normal + anomaly), normal: show(normal) };
 }
 
 export function pastSeries(e: EventSeries, id: PlaceId): EventSeries | null {
-  if (id === "norte") return e;
-  const series = e.coast?.[id];
+  const from = source(id);
+  if (from === "norte") return e;
+  const series = from ? e.coast?.[from] : null;
   return series ? { start: e.start, series } : null;
 }
 

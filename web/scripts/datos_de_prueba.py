@@ -55,3 +55,7 @@ meses, _ = forecast.monthly(dias)
 antes = {forecast.add("2026-01", m): [round(m * .4 + k * .2 - .05 * k * k, 2) for k in range(9)] for m in range(12)}
 esc = {f"m{i}": np.array(antes["2026-12"]) + rng.normal(0, .5, (20, 9)) for i in range(3)}
 (root / "forecast.json").write_text(json.dumps(forecast.build(antes, esc, meses, dias, datetime.now(timezone.utc))))
+
+# La serie de cada punto de costa, leída de las capas de prueba.
+import subprocess
+subprocess.run([sys.executable, str(Path(__file__).with_name("costa.py"))], check=True)

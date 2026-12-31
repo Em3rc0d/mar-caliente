@@ -16,16 +16,24 @@
     <main>
       <header>
         <p class="marca">Mar Caliente</p>
+        <div id="donde">
+          <label for="busca">¿Dónde vives?</label>
+          <div class="busca"><input id="busca" type="text" role="combobox" aria-expanded="false" aria-controls="lugares" aria-autocomplete="list" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="Escribe tu distrito o ciudad" />
+          <ul id="lugares" role="listbox" aria-label="Lugares encontrados" hidden></ul></div>
+          <p role="status"></p>
+        </div>
         <h1 id="titular">
           <span id="cargando">Cargando el mar…</span>
-          <span id="frase" hidden><span id="antes"></span><span class="lugar"><span id="nombre" aria-hidden="true"></span><select id="lugar" aria-label="Elige tu costa"></select></span><span id="final"></span></span>
+          <span id="frase" hidden><span id="antes"></span><span class="lugar" id="nombre"></span><span id="final"></span></span>
         </h1>
+        <p id="lejos" hidden></p>
         <p class="cuando"><strong id="fecha"></strong> <span id="etapa" hidden>Dato preliminar</span></p>
         <dl class="datos">
           <div><dt>Temperatura del mar</dt><dd id="sst">–</dd></div>
           <div><dt>Normal para la fecha</dt><dd id="normal">–</dd></div>
           <div><dt>Esa semana de 1997</dt><dd id="en1997">–</dd></div>
         </dl>
+        <label class="puertos">O mira un puerto <select id="lugar" aria-label="Elige tu costa"></select></label>
         <button id="compartir" disabled>Crear tarjeta para compartir</button>
         <a id="ver-2027" href="#cap-2027">¿Qué se espera para 2027?</a>
       </header>
@@ -104,6 +112,14 @@
         </div>
       </section>
       </div>
+      <section class="capitulo" id="zona" aria-labelledby="z-titulo" hidden>
+        <h2 id="z-titulo"></h2>
+        <h3 class="zona-titulo"></h3>
+        <dl class="mirar"></dl>
+        <p class="nota"></p>
+        <a class="oficial-pais" hidden></a>
+        <p class="avisos-pe">Avisos del clima: <a href="https://www.gob.pe/9323-consultar-los-avisos-meteorologicos-mas-recientes-en-peru">Senamhi</a>. Emergencias: <a href="https://www.gob.pe/indeci">Indeci</a> y tu municipalidad.</p>
+      </section>
       <div class="capitulo" id="cap-hacer">
       <section id="hacer" aria-labelledby="h-titulo">
         <h2 id="h-titulo">Cuida tu casa del dengue</h2>
@@ -113,7 +129,7 @@
             <p>Lava, escobilla y tapa los depósitos de agua. Bota lo que la acumule.</p>
             <p>Si tienes fiebre, no te automediques. El Minsa pide evitar aspirina, ibuprofeno, naproxeno, diclofenaco, corticoides e ivermectina.</p>
             <p><strong>Ve de inmediato a un centro de salud</strong> si hay dolor de barriga intenso, vómitos que no paran, sangrado o moretones, mucho sueño, decaimiento, irritabilidad o dificultad para respirar, aunque la fiebre haya bajado. Si estás embarazada, ve ante la sola sospecha.</p>
-            <p>Orientación gratis, las 24 horas: <a href="tel:113">Línea 113 Salud</a>.</p>
+            <p>Orientación gratis en el Perú, las 24 horas: <a href="tel:113">Línea 113 Salud</a>.</p>
             <p class="fuente">Minsa: <a href="https://www.gob.pe/41804-que-es-el-dengue-sintomas-y-signos">síntomas</a> y <a href="https://www.gob.pe/41805-que-es-el-dengue-prevencion-y-manejo-seguro-del-dengue">prevención</a>.</p>
           </div>
           <div>
@@ -212,6 +228,7 @@
             <li>La NOAA mejoró los insumos de este producto desde 2016. Las comparaciones con 1982 y 1997 usan el mismo producto, pero no exactamente los mismos insumos: valen para diferencias grandes, no para décimas.</li>
             <li>Los días sin dato quedan vacíos. Nunca los estimamos.</li>
           </ul>
+          <p>Los lugares salen de <a href="https://github.com/jmcastagnetto/ubigeo-peru-aumentado">ubigeo-peru-aumentado</a> (MIT) y <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0). El lugar que eliges se guarda solo en tu navegador.</p>
           <p>El código, los datos y la <a href="https://github.com/Em3rc0d/mar-caliente/blob/main/docs/integridad-datos.md">auditoría de las cifras</a> están en GitHub.</p>
         </details>
       </section>

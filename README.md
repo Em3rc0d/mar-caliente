@@ -15,6 +15,16 @@
 - Comparar cada día con 1982-83, 1997-98 y 2016-17, junto a la perspectiva oficial del Enfen.
 - Crear una tarjeta con fuente y fecha para compartir.
 
+## ¿Dónde vives?
+
+El buscador tiene los distritos del Perú y las ciudades de la costa pacífica, de México al norte de Chile. Cada lugar usa el puerto medido más cercano o la serie de su punto de costa.
+
+- `web/public/lugares.json`: la lista. Se rehace con `web/scripts/lugares.py`. Fuentes: [ubigeo-peru-aumentado](https://github.com/jmcastagnetto/ubigeo-peru-aumentado) (MIT) y [GeoNames](https://www.geonames.org/) (CC BY 4.0).
+- `costa.json`: la serie diaria de cada punto. La calcula `web/scripts/costa.py` al publicar, desde las capas del mar.
+- `zones` y `beach` en `web/public/content/enfen.json`: el resumen del comunicado por zona. Se revisa a mano con cada comunicado nuevo.
+
+El lugar elegido se guarda solo en el navegador. La web no calcula el riesgo de ningún distrito.
+
 ## Cómo funciona
 
 ```mermaid

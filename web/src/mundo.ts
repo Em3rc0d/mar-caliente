@@ -91,6 +91,8 @@ export class World {
   private shift = { x: 0, y: 0 }; private tan = { h: 0.3, v: 0.34 };
   private seas: THREE.Texture[] = [];
   private named = true;
+  private ports: { sign: THREE.Sprite; wide: number }[] = [];
+  private door: THREE.Sprite | null = null;
   private name: { sign: THREE.Sprite; wide: number } | null = null;
 
   constructor(private canvas: HTMLCanvasElement) {
@@ -263,7 +265,41 @@ export class World {
     return north.multiplyScalar(Math.cos(rad(heading))).addScaledVector(east, Math.sin(rad(heading)));
   }
 
-  setPlace(p: { lat: number; lon: number; name: string; id: string }) {
+  /** Muestra las cifras que caben sin pisarse; la del lugar elegido va primero. */
+  private showPorts(relief: number, dist: number) {
+    const taken: number[][] = [], tall = this.canvas.clientHeight, wide = this.canvas.clientWidth;
+    const area = (o: THREE.Sprite) => {
+      this.camera.updateMatrixWorld();
+      const at = o.position.clone().project(this.camera), unit = tall / (2 * Math.tan(rad(this.camera.fov / 2)) * this.camera.position.distanceTo(o.position));
+      const w = o.scale.x * unit, h = o.scale.y * unit, x = (at.x + 1) / 2 * wide, y = (1 - at.y) / 2 * tall;
+      return [x - o.center.x * w, y - h * 0.42, x + (1 - o.center.x) * w, y + h * 0.42];
+    };
+    const free = (r: number[]) => r[0] > 0 && r[2] < wide && taken.every((t) => r[2] < t[0] || r[0] > t[2] || r[3] < t[1] || r[1] > t[3]);
+    if (this.name?.sign.visible) taken.push(area(this.name.sign));
+    for (const { sign, wide: w } of this.ports) {
+      sign.visible = false;
+      if (relief < 0.9) continue;
+      sign.scale.set(w, 1, 1).multiplyScalar(dist * 0.024);
+      sign.position.setLength(1.004 + relief * 0.03);
+      const r = area(sign);
+      if ((sign.visible = free(r))) taken.push(r);
+    }
+  }
+
+  /** Los demás puertos, con su cifra: se ven en la escena del relieve. */
+  setPorts(ports: { lat: number; lon: number; text: string }[]) {
+    for (const p of this.ports) this.scene.remove(p.sign);
+    this.ports = ports.map((p) => {
+      const sign = this.sign(p.text);
+      sign.center.set(1.05, 0.5);
+      sign.position.copy(onSphere(p.lon, p.lat));
+      this.scene.add(sign);
+      return { sign, wide: sign.scale.x };
+    });
+  }
+
+  /** `home` es el nombre que lleva el cartel de la casa, si la persona dijo dónde vive. */
+  setPlace(p: { lat: number; lon: number; name: string; id: string }, home = "") {
     this.named = p.id !== "norte"; // una franja entera no es un punto
     if (this.name) this.scene.remove(this.name.sign);
     const sign = this.sign(p.name);
@@ -274,6 +310,13 @@ export class World {
     this.marker.position.copy(onSphere(p.lon, p.lat, 1.0015));
     const lat = Math.max(-18, Math.min(-3.6, p.lat)), lon = this.coastAt(lat) + 0.16;
     this.stand(this.house, lon, lat, 1.0016, HOUSE_HEADING, 0.0011);
+    if (this.door) this.house.remove(this.door);
+    this.door = home ? this.sign(home) : null;
+    if (this.door) {
+      this.door.scale.multiplyScalar(Math.min(0.42, 3 / this.door.scale.x));
+      this.door.position.set(0, 1.75, 0);
+      this.house.add(this.door);
+    }
     return { lon, lat };
   }
 
@@ -422,11 +465,12 @@ export class World {
     this.marker.visible = this.named && s.house < 0.5 && s.months < 0.5;
     this.marker.scale.setScalar(Math.max(0.6, dist * 0.75));
     if (this.name) {
-      this.name.sign.visible = this.marker.visible && this.named && dist < 1.8;
+      this.name.sign.visible = this.marker.visible && this.named && dist < 1.8 && s.cloud < 0.5;
       this.name.sign.scale.set(this.name.wide, 1, 1).multiplyScalar(dist * 0.036);
       this.name.sign.position.setLength(1.004 + s.relief * 0.03);
       this.marker.position.setLength(1.0015 + s.relief * 0.03);
     }
+    this.showPorts(s.relief, dist);
     this.house.visible = s.house > 0.02;
     if (this.house.visible) {
       const goal = this.covered ? 0.585 : 0.03, side = this.covered ? 0 : -0.75; // la tapa espera en el suelo, al lado

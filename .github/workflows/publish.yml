@@ -36,6 +36,7 @@ jobs:
         env: {VERSION: "${{ steps.ver.outputs.version }}"}
         run: |
           mkdir -p web/public/datos && git archive refs/datos | tar x -C web/public/datos
+          python3 -m venv /tmp/py && /tmp/py/bin/pip install -q numpy pillow && /tmp/py/bin/python web/scripts/costa.py
           cd web && npm ci && npm test && npm run build
           jq -e '(.demo // false) == false and (.days | length) > 300' dist/datos/index.json
           [ "$(find dist -type f | wc -l)" -lt 20000 ]

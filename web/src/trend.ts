@@ -1,5 +1,5 @@
 import { limaToday, type Day } from "./data";
-import { anomalyAt, degrees, pastSeries, place, type PlaceId } from "./places";
+import { anomalyAt, degrees, facing, pastSeries, type PlaceId } from "./places";
 import { longDate } from "./timeline";
 
 export interface EventSeries { start: string; series: (number | null)[]; coast?: Partial<Record<string, (number | null)[]>> }
@@ -53,7 +53,7 @@ export function precedent(events: Record<number, EventSeries>, id: PlaceId): str
     // la serie termina en agosto: si seguía caliente, solo se sabe el mínimo
     return until && `${until.endsWith("-08") ? "por lo menos " : ""}hasta ${longDate(`${until}-01`).split(" de ")[1]}`;
   });
-  return a && b ? `En 1983, el mar frente ${place(id).to} ${place(id).name} siguió 1\u00a0°C o más sobre lo normal ${a}. En 1998, ${b}.` : "";
+  return a && b ? `En 1983, el mar ${facing(id)} siguió 1\u00a0°C o más sobre lo normal ${a}. En 1998, ${b}.` : "";
 }
 
 type Point = number | null;
@@ -165,7 +165,7 @@ export function startTrend(root: HTMLElement, days: Day[], events: Events, outlo
       return dates.map((d) => (e ? valueOn(e, inYear(d, p.base)) : null));
     });
     const scope = id === "norte" ? "" : " *El Enfen se refiere al mar entre 0° y 10° sur, no solo a este puerto.";
-    $(".de-donde").textContent = `Mar frente ${place(id).to} ${place(id).name}. Grados sobre lo normal.${scope}`;
+    $(".de-donde").textContent = `Mar ${facing(id)}. Grados sobre lo normal.${scope}`;
     $(".precedente").textContent = precedent(events, id);
     $(".tabla").innerHTML = monthTable(now, past);
     draw();

@@ -1,6 +1,6 @@
 import { loadJson, DATA } from "./data";
 import { paintLand } from "./land";
-import { PLACES, type PlaceId } from "./places";
+import { place, PLACES, type PlaceId } from "./places";
 
 export interface RainMeta {
   image: string; start: string; hours: number; columns: number; top: number;
@@ -32,6 +32,8 @@ export const lagHours = (m: RainMeta, now = Date.now()) => Math.round((now - Dat
 
 const SCALE = 5, CITIES = [["Piura", -5.19, -80.63, 1], ["Chiclayo", -6.77, -79.84, 1], ["Iquitos", -3.75, -73.25, 1], ["Cusco", -13.53, -71.97, 1]] as const;
 
+export interface Spot { name: string; lat: number; lon: number }
+
 export async function startRain(root: HTMLElement, still: boolean) {
   const meta = await loadJson<RainMeta>(`${DATA}rain.json`), { box, columns, hours } = meta;
   const r = await fetch(DATA + meta.image);
@@ -48,7 +50,7 @@ export async function startRain(root: HTMLElement, still: boolean) {
   ground.fillStyle = "#c3d0d0";
   ground.fillRect(0, 0, base.width, base.height);
   paintLand(ground, SCALE / box.step, box.west, box.north, { land: "#dfe5df", peru: "#f7f6ee", border: "#7f918b" });
-  let at = hours - 1, id: PlaceId = "paita", timer = 0;
+  let at = hours - 1, id: PlaceId = "paita", home: Spot | null = null, timer = 0;
 
   const xy = (lat: number, lon: number) => [((lon - box.west) / box.step) * SCALE, ((box.north - lat) / box.step) * SCALE];
 
@@ -79,10 +81,12 @@ export async function startRain(root: HTMLElement, still: boolean) {
       ctx.strokeText(name, x + (right ? 17 : -17), y);
       ctx.fillText(name, x + (right ? 17 : -17), y);
     };
-    for (const [n, a, o] of CITIES) label(n, a, o, true, false);
-    for (const p of PLACES) if (p.id !== "norte" && p.id !== id) label(p.name, p.lat, p.lon, false, false);
-    const chosen = PLACES.find((p) => p.id === id)!;
-    if (chosen.id !== "norte") label(chosen.name, chosen.lat, chosen.lon, false, true);
+    const clear = (a: number, o: number) => !home || Math.hypot(a - home.lat, o - home.lon) > 1.3; // dos nombres encima no se leen
+    for (const [n, a, o] of CITIES) if (clear(a, o)) label(n, a, o, true, false);
+    for (const p of PLACES) if (p.id !== "norte" && p.id !== id && clear(p.lat, p.lon)) label(p.name, p.lat, p.lon, false, false);
+    // El lugar de la persona va en su sitio, aunque esté lejos del mar.
+    if (home) label(home.name, home.lat, home.lon, home.lon < box.west + (box.width * box.step) / 2, true);
+    else if (id !== "norte" && id !== "mio") { const p = place(id); label(p.name, p.lat, p.lon, false, true); }
     range.value = String(at);
     const when = hourLabel(meta.start, at);
     range.setAttribute("aria-valuetext", when);
@@ -119,5 +123,5 @@ export async function startRain(root: HTMLElement, still: boolean) {
   await document.fonts.load('800 38px "Archivo Variable"').catch(() => {});
   draw(); // se muestra ya dibujado
   root.hidden = false;
-  return (next: PlaceId) => { id = next; draw(); };
+  return (next: PlaceId, spot: Spot | null = null) => { id = next; home = spot; draw(); };
 }

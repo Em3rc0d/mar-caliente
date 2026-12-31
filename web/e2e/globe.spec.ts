@@ -257,3 +257,43 @@ test("después de la historia vienen la acción y el respaldo", async ({ page })
   await page.locator("#hacer .avisar").click();
   await expect(page.locator("#tarjeta")).toBeVisible();
 });
+
+test("busca un distrito, lo cuenta en toda la página y lo recuerda", async ({ page }) => {
+  await page.goto("/?quieto");
+  await page.getByLabel("¿Dónde vives?").fill("sjl");
+  await expect(page.locator("#lugares li").first()).toContainText("San Juan de Lurigancho");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#titular")).toContainText("El mar más cercano a San Juan de Lurigancho está");
+  await expect(page).toHaveURL(/lugar=150132/);
+  await expect(page.locator("#zona")).toContainText("Rímac");
+  await expect(page.locator("#zona")).toContainText("no calculamos el riesgo de San Juan de Lurigancho");
+  await page.goto("/?quieto");
+  await expect(page.locator("#titular")).toContainText("San Juan de Lurigancho");
+  await page.getByLabel("Elige tu costa").selectOption("ilo");
+  await expect(page.locator("#zona")).toBeHidden();
+  await expect(page).toHaveURL(/lugar=ilo/);
+});
+
+test("lejos del mar lo dice, y en otro país remite a su servicio oficial", async ({ page }) => {
+  await page.goto("/?quieto&lugar=080101");
+  await expect(page.locator("#lejos")).toContainText("Cusco está lejos de la costa");
+  const search = page.getByLabel("¿Dónde vives?");
+  await search.fill("guayaquil");
+  await page.locator("#lugares li").first().click();
+  await expect(page.locator("#titular")).toContainText("más cercano a Guayaquil está");
+  await expect(page.locator("#lejos")).toBeHidden();
+  await expect(page.locator(".datos")).toBeHidden();
+  await expect(page.locator(".oficial-pais")).toHaveAttribute("href", /inamhi/);
+  await search.fill("zzzz");
+  await expect(page.locator("#donde [role=status]")).toContainText("No lo encontramos");
+});
+
+test("si falla la serie del lugar, conserva el anterior y lo avisa", async ({ page }) => {
+  await page.route("**/costa.json", (r) => r.abort());
+  await page.goto("/?quieto&lugar=paita");
+  await page.getByLabel("¿Dónde vives?").fill("guayaquil");
+  await page.locator("#lugares li").first().click();
+  await expect(page.locator("#donde [role=status]")).toContainText("No se pudo cargar el mar de Guayaquil");
+  await expect(page.locator("#titular")).toContainText("frente a Paita");
+});

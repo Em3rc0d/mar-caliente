@@ -1,14 +1,13 @@
 import { Scene, STEPS, type Mode } from "./scene";
-import { ending, place, type PlaceId } from "./places";
+import { ending, facing, type PlaceId } from "./places";
 
 type Text = { title: string; body: string };
 
 /** Texto de cada paso. Solo el paso 1 usa datos del día; el resto explica. */
 export function storyText(step: number, mode: Mode, covered: boolean, now: { id: PlaceId; anomaly: number | null; date: string }): Text {
   if (mode === "nino") {
-    const p = place(now.id);
     return [
-      { title: "Todo empieza en el mar", body: `${now.date}: el mar frente ${p.to} ${p.name} ${ending(now.anomaly)}. ${now.anomaly !== null && now.anomaly >= 1 ? "La franja de color muestra ese calor." : "La escena muestra lo que pasa cuando el mar se calienta mucho."}` },
+      { title: "Todo empieza en el mar", body: `${now.date}: el mar ${facing(now.id)} ${ending(now.anomaly)}. ${now.anomaly !== null && now.anomaly >= 1 ? "La franja de color muestra ese calor." : "La escena muestra lo que pasa cuando el mar se calienta mucho."}` },
       { title: "El agua tibia se evapora más", body: "El vapor sube con el aire. No se ve a simple vista: aquí lo dibujamos con líneas blancas." },
       { title: "Arriba se enfría y se condensa", body: "Mira la lupa: el vapor se junta en gotitas sobre partículas diminutas del aire. Millones de gotitas forman la nube." },
       { title: "El viento la trae y llueve", body: "La nube avanza hacia la costa y los cerros. Las gotas se juntan, pesan y caen. El mar tibio lo favorece, pero también hacen falta viento y atmósfera propicios." },

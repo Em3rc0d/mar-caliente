@@ -7,7 +7,7 @@ import { longDate } from "./timeline";
 export interface CardData { id: PlaceId; date: string; preliminary: boolean; anomaly: number | null; sst: string; past: string; layer: ImageBitmap }
 
 const W = 1080, H = 1350, M = 72, FONT = '"Archivo Variable", system-ui, sans-serif';
-const VIEW = { west: -100, north: 5, lonSpan: 32, latSpan: 24 }; // costa peruana y el mar de enfrente
+const PERU = { west: -100, north: 5, lonSpan: 32, latSpan: 24 }; // costa peruana y el mar de enfrente
 
 function wrap(ctx: CanvasRenderingContext2D, text: string, width: number): string[] {
   const lines: string[] = [];
@@ -31,6 +31,7 @@ export async function drawCard(d: CardData): Promise<Blob> {
   const canvas = document.createElement("canvas"), ctx = canvas.getContext("2d")!, text = cardLines(d);
   canvas.width = W;
   canvas.height = H;
+  const p = place(d.id), VIEW = p.lat > 2 || p.lat < -18.8 ? { ...PERU, west: p.lon - 22, north: Math.min(28, Math.max(-5, p.lat + 11)) } : PERU;
   ctx.fillStyle = "#dde5e4";
   ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = INK;
@@ -60,7 +61,6 @@ export async function drawCard(d: CardData): Promise<Blob> {
   const k = scale / REGION.perDegree;
   ctx.drawImage(sea, -(VIEW.west + 360 - REGION.west) * scale, -(REGION.north - VIEW.north) * scale, REGION.width * k, REGION.height * k);
   paintLand(ctx, scale, VIEW.west, VIEW.north);
-  const p = place(d.id);
   ctx.beginPath();
   ctx.arc((p.lon - VIEW.west) * scale, (VIEW.north - p.lat) * scale, 15, 0, 7);
   ctx.lineWidth = 7;

@@ -2,7 +2,7 @@ import type { Day } from "./data";
 import { DATA, loadJson } from "./data";
 import { addMonths, monthName, verdict, type Forecast } from "./forecast";
 import { blend, HOUSE_HEADING, MONTHS, World, type MonthBar, type Shot } from "./mundo";
-import { anomalyAt, degrees, place, type PlaceId } from "./places";
+import { anomalyAt, degrees, facing, place, PLACES, type PlaceId } from "./places";
 import { hourLabel, type RainMeta } from "./rain";
 import { storyText } from "./story";
 
@@ -71,7 +71,7 @@ export function startJourney(root: HTMLElement, days: Day[], read: (d: Day) => P
     if (now === said) return;
     said = now;
     $(".cuenta strong").textContent = v === null ? "Sin dato" : `${v < 0 ? "−" : "+"}${degrees(v)}\u00a0°C`;
-    $(".cuenta span").textContent = `${Number(day.date.slice(8))} de ${monthName(day.date.slice(0, 7))}, frente ${place(id).to} ${place(id).name}`;
+    $(".cuenta span").textContent = `${Number(day.date.slice(8))} de ${monthName(day.date.slice(0, 7))}, ${id === "mio" ? "tu mar más cercano" : facing(id)}`;
   }
 
   function draw(now: number) {
@@ -133,7 +133,21 @@ export function startJourney(root: HTMLElement, days: Day[], read: (d: Day) => P
   house();
 
   return {
-    setPlace(next: PlaceId) { id = next; path = shots(place(id), world.setPlace(place(id))); said = ""; house(); if (still) requestAnimationFrame(draw); },
+    /** `home` es el distrito o la ciudad, si está en la costa. El relieve y la lluvia solo cubren de Ecuador a Tacna. */
+    setPlace(next: PlaceId, home = "") {
+      id = next;
+      const p = place(id), here = p.lat < 2.5 && p.lat > -18.8, spot = here ? p : place("paita"), last = days.at(-1)!, mine = home !== "" && here, v = anomalyAt(last, id);
+      const tag = mine && v !== null ? `Tu mar ${v < 0 ? "−" : "+"}${degrees(v)}` : spot.name;
+      path = shots(spot, world.setPlace({ ...spot, name: tag }, mine && p.lat < -3.3 ? home : ""));
+      // Si no caben todos, primero los más calientes.
+      world.setPorts(PLACES.filter((q) => q.id !== "norte" && Math.abs(q.lat - spot.lat) > 0.9).flatMap((q) => {
+        const w = anomalyAt(last, q.id);
+        return w === null ? [] : [{ lat: q.lat, lon: q.lon, w, text: `${q.name} ${w < 0 ? "−" : "+"}${degrees(w)}` }];
+      }).sort((a, b) => b.w - a.w));
+      said = "";
+      house();
+      if (still) requestAnimationFrame(draw);
+    },
     setForecast(f: Forecast) {
       const v = verdict(f);
       text(5, v.title, v.body.slice(v.body.indexOf(". ") + 2)); // la cifra de hoy ya se ve en las columnas

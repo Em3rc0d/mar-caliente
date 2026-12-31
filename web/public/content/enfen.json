@@ -9,5 +9,13 @@
     { "from": "2026-12-14", "to": "2027-03-31", "label": "Extraordinario" },
     { "from": "2027-04-01", "to": "2027-06-30", "label": "Fuerte" },
     { "from": "2027-07-01", "to": "2027-08-31", "label": "Fin esperado" }
-  ]
+  ],
+  "beach": "Si estás cerca de la orilla: en enero se esperan oleajes anómalos, con más riesgo de inundación y erosión en playas de poca pendiente.",
+  "zones": {
+    "N": {"title": "Costa norte", "items": [["Lluvia", "Muy por encima de lo normal en el verano, con posibles récords cercanos a 300 mm."], ["Ríos", "De Tumbes a Lambayeque, muy por encima de lo normal en febrero y marzo."], ["Calor", "De día podría acercarse a 40 °C."]]},
+    "L": {"title": "Lima y Callao", "items": [["Ríos", "Por encima de lo normal, con máximos en febrero y marzo, sobre todo el Rímac y el Chillón."], ["Calor", "Temperaturas del aire muy altas en el verano, con posibles récords en la costa."]]},
+    "C": {"title": "Tu parte de la costa", "items": [["Ríos", "Por encima de lo normal, con máximos en febrero y marzo."], ["Calor", "Temperaturas del aire muy altas en el verano, con posibles récords en la costa."]]},
+    "S": {"title": "Sierra sur", "items": [["Lluvia", "En la sierra suroriental, incluida la zona del Titicaca, entre normal y menor de lo normal, con episodios cortos."], ["Ríos", "Los que bajan a la Amazonía, como el Vilcanota y el Apurímac, por debajo de lo normal."]]},
+    "I": {"title": "Lejos de la costa cambia mucho de un lugar a otro", "items": [["Si tus ríos bajan al Pacífico", "Lluvia muy por encima de lo normal en gran parte de esa vertiente, con episodios fuertes."], ["Si tus ríos bajan a la Amazonía", "En el centro y el sur, caudales por debajo de lo normal, como en el Huallaga y el Apurímac."]]}
+  }
 }
