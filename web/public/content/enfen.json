@@ -1,13 +1,13 @@
 {
-  "number": 22,
+  "number": 23,
   "year": 2026,
-  "date": "2026-12-14",
-  "url": "https://enfen.imarpe.gob.pe/download/comunicado-oficial-enfen-n-22-2026/",
-  "summary": "El Niño costero seguiría con magnitud extraordinaria hasta marzo de 2027. Bajaría a fuerte entre abril y mayo, y terminaría entre julio y agosto.",
-  "rain": "Entre enero y marzo se esperan lluvias muy por encima de lo normal en la costa y buena parte de la vertiente occidental, sobre todo en el norte.",
+  "date": "2026-12-30",
+  "url": "https://enfen.imarpe.gob.pe/download/comunicado-oficial-enfen-n-23-2026/",
+  "summary": "El Niño costero seguiría con magnitud extraordinaria hasta marzo de 2027 y este verano sería más intenso que otros eventos extraordinarios. Desde abril bajaría a fuerte, y terminaría entre julio y agosto.",
+  "rain": "En el verano se esperan lluvias muy por encima de lo normal en gran parte de la vertiente occidental, con episodios fuertes y posibles récords cercanos a 300 mm en la costa norte.",
   "phases": [
     { "from": "2026-12-14", "to": "2027-03-31", "label": "Extraordinario" },
-    { "from": "2027-04-01", "to": "2027-05-31", "label": "Fuerte" },
+    { "from": "2027-04-01", "to": "2027-06-30", "label": "Fuerte" },
     { "from": "2027-07-01", "to": "2027-08-31", "label": "Fin esperado" }
   ]
 }
