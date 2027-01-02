@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="es-PE">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#c4d1d1" />
+    <meta name="description" content="Mira cuánto se ha calentado el mar frente al Perú durante El Niño, con datos de la NOAA." />
+    <meta property="og:title" content="Mar Caliente: El Niño visto desde el Perú" />
+    <meta property="og:description" content="Mira cuánto se ha calentado el mar frente al Perú, día a día, con datos de la NOAA." />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_PE" />
+    <title>Mar Caliente: El Niño visto desde el Perú</title>
+    <script type="module" crossorigin src="/assets/index-QGG3q93G.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-C0gH8uNz.css">
+  </head>
+  <body>
+    <p id="demo" hidden>Datos de prueba inventados. No muestran el mar real.</p>
+    <main>
+      <header>
+        <p class="marca">Mar Caliente</p>
+        <h1 id="titular">
+          <span id="cargando">Cargando el mar…</span>
+          <span id="frase" hidden><span id="antes"></span><span class="lugar"><span id="nombre" aria-hidden="true"></span><select id="lugar" aria-label="Elige tu costa"></select></span><span id="final"></span></span>
+        </h1>
+        <p class="cuando"><strong id="fecha"></strong> <span id="etapa" hidden>Dato preliminar</span></p>
+        <dl class="datos">
+          <div><dt>Temperatura del mar</dt><dd id="sst">–</dd></div>
+          <div><dt>Normal para la fecha</dt><dd id="normal">–</dd></div>
+          <div><dt>Esa semana de 1997</dt><dd id="en1997">–</dd></div>
+        </dl>
+        <button id="compartir" disabled>Crear tarjeta para compartir</button>
+        <a id="ver-2027" href="#cap-2027">¿Qué se espera para 2027?</a>
+      </header>
+      <div class="escena">
+        <canvas id="globo" tabindex="0" role="img" aria-label="Globo del Pacífico coloreado según cuánto se aleja el mar de su temperatura normal"></canvas>
+        <div class="zoom">
+          <button id="acercar" aria-label="Acercar">+</button>
+          <button id="alejar" aria-label="Alejar">−</button>
+        </div>
+      </div>
+      <section id="tiempo" aria-label="Línea de tiempo">
+        <div class="cinta">
+          <canvas aria-hidden="true"></canvas>
+          <input type="range" min="0" value="0" aria-label="Fecha" />
+        </div>
+        <div class="months" aria-hidden="true"></div>
+        <div class="controles">
+          <button id="recorrer">Recorrer el evento</button>
+          <div class="leyenda">
+            <div id="rampa"></div>
+            <div class="marcas"><span style="left:0">−4</span><span style="left:22.2%">normal</span><span style="left:55.6%">+6</span><span style="left:100%">+14 °C</span></div>
+          </div>
+        </div>
+        <p id="error" role="alert" hidden></p>
+        <p id="frescura"></p>
+        <p id="sin3d" hidden>Tu equipo no puede mostrar el globo, así que ves un mapa plano con los mismos datos.</p>
+        <details><summary>De dónde sale y qué significa «normal»</summary>
+          <p id="ayuda"><strong>Estimación de la NOAA.</strong> <span id="alcance"></span> «Normal» es el promedio de cada fecha entre 1991 y 2020. La cifra de 1997 es el promedio de los siete días alrededor de la misma fecha, sobre ese mismo «normal».</p>
+        <p>Fuente: NOAA OISST v2.1, a partir de satélites, barcos y boyas. <span id="publicado"></span></p>
+        </details>
+      </section>
+      <section id="viaje" aria-labelledby="v-titulo">
+        <h2 id="v-titulo" class="oculto">La historia de un mar caliente, en 3D</h2>
+        <div class="mundo"><canvas aria-hidden="true"></canvas><p class="cuenta"><strong></strong><span></span></p></div>
+        <div class="escenas">
+        <article class="escena3d" data-n="0"><div class="tarjeta3d">
+          <p class="origen">Datos reales de la NOAA</p><h3>Así se calentó el mar en 2026</h3><p class="dice">Baja y mira cómo cambia el Pacífico, mes a mes.</p>
+        </div></article>
+        <article class="escena3d" data-n="1"><div class="tarjeta3d">
+          <p class="origen">Datos reales de la NOAA</p><h3>Este es el calor, en relieve</h3><p class="dice">Más alto significa más caliente de lo normal. No es el nivel del mar.</p>
+        </div></article>
+        <article class="escena3d" data-n="2"><div class="tarjeta3d">
+          <p class="origen">Esquema</p><h3>El agua tibia se evapora más</h3><p class="dice">El vapor sube con el aire. No se ve a simple vista: aquí lo dibujamos con puntos blancos.</p>
+        </div></article>
+        <article class="escena3d" data-n="3"><div class="tarjeta3d">
+          <p class="origen">Esquema</p><h3>Arriba se enfría y se hace nube</h3><p class="dice">El vapor se junta en gotitas. El viento lleva la nube hacia la costa y los cerros.</p>
+        </div></article>
+        <article class="escena3d" data-n="4"><div class="tarjeta3d">
+          <p class="origen">Datos reales de la NASA</p><h3>Y así se movió la lluvia</h3><p class="dice">Tres días sobre el Perú, vistos por satélites. Las columnas muestran por dónde pasó, no cuánto cayó.</p><p class="hora3d">Cargando la lluvia…</p>
+        </div></article>
+        <article class="escena3d" data-n="5"><div class="tarjeta3d">
+          <p class="origen">Pronóstico de la NOAA</p><h3>¿Se enfriará en 2027?</h3><p class="dice">Cargando el pronóstico…</p><p><a href="#cap-2027">Ver la tendencia y lo que dice el Enfen</a></p>
+        </div></article>
+        <article class="escena3d" data-n="6"><div class="tarjeta3d">
+          <p class="origen">Esquema</p><h3></h3><p class="dice"></p><button class="tapar">Tapar el balde</button>
+        </div></article>
+        </div>
+      </section>
+      <div class="capitulo" id="cap-camino">
+      <section id="camino" aria-labelledby="c-titulo">
+        <h2 id="c-titulo">Del mar a tu casa</h2>
+        <p>Cómo un mar más caliente puede terminar en lluvia y en zancudos. Es un esquema, no un pronóstico.</p>
+        <div class="modos" role="group" aria-label="Qué mar quieres ver">
+          <button data-modo="nino">Con El Niño</button>
+          <button data-modo="normal">Año normal</button>
+        </div>
+        <div class="vineta">
+          <canvas role="img" aria-label="Escena dibujada: el mar a la izquierda, una casa en la costa y los cerros a la derecha"></canvas>
+          <ol class="pasos"></ol>
+          <div class="relato" aria-live="polite"><h3></h3><p></p></div>
+          <div class="mandos">
+            <button class="siguiente"></button>
+            <button class="tapar" hidden></button>
+            <button class="pausa">Pausar</button>
+          </div>
+        </div>
+      </section>
+      </div>
+      <div class="capitulo" id="cap-hacer">
+      <section id="hacer" aria-labelledby="h-titulo">
+        <h2 id="h-titulo">Cuida tu casa del dengue</h2>
+        <div class="salud">
+          <div>
+            <h3>Lo que puedes hacer</h3>
+            <p>Lava, escobilla y tapa los depósitos de agua. Bota lo que la acumule.</p>
+            <p>Si tienes fiebre, no te automediques. El Minsa pide evitar aspirina, ibuprofeno, naproxeno, diclofenaco, corticoides e ivermectina.</p>
+            <p><strong>Ve de inmediato a un centro de salud</strong> si hay dolor de barriga intenso, vómitos que no paran, sangrado o moretones, mucho sueño, decaimiento, irritabilidad o dificultad para respirar, aunque la fiebre haya bajado. Si estás embarazada, ve ante la sola sospecha.</p>
+            <p>Orientación gratis, las 24 horas: <a href="tel:113">Línea 113 Salud</a>.</p>
+            <p class="fuente">Minsa: <a href="https://www.gob.pe/41804-que-es-el-dengue-sintomas-y-signos">síntomas</a> y <a href="https://www.gob.pe/41805-que-es-el-dengue-prevencion-y-manejo-seguro-del-dengue">prevención</a>.</p>
+          </div>
+          <div>
+            <h3>Lo que sí se sabe</h3>
+            <p>La lluvia extrema y el calor pueden favorecer brotes de dengue. Un <a href="https://news.stanford.edu/stories/2026/03/climate-change-disease-outbreaks-dengue-fever-research">estudio sobre el Perú en 2023</a> los asocia con cerca del 60&nbsp;% de los casos en los distritos más golpeados; sus autores lo llaman una estimación inicial.</p>
+          </div>
+          <div>
+            <h3>Lo que esta web no dice</h3>
+            <p>No calculamos el riesgo de dengue de tu zona. También depende del agua guardada, los servicios y de si el virus circula. Los casos oficiales están en la <a href="https://www.dge.gob.pe/sala-situacional-dengue/">sala del CDC Perú</a>.</p>
+          </div>
+        </div>
+        <button class="avisar" disabled>Compartir cómo está el mar</button>
+      </section>
+      </div>
+      <div class="capitulo" id="cap-2027">
+      <p id="pronostico-error" role="status" hidden>No se pudo cargar el pronóstico de los modelos. El oficial para el Perú está en la página del <a href="https://enfen.imarpe.gob.pe/">Enfen</a>.</p>
+      <section id="pronostico" aria-labelledby="p-titulo" hidden>
+        <h2 id="p-titulo">¿Se enfriará el mar del norte en 2027?</h2>
+        <p class="aviso-demo" hidden>Estos pronósticos son inventados, solo para probar el diseño.</p>
+        <div class="respuesta"><h3></h3><p></p></div>
+        <div class="maquina">
+          <button class="reproducir">Ver la tendencia</button>
+          <ol class="pasos"></ol>
+          <p class="mes"></p>
+          <p class="repaso" aria-live="polite"></p>
+          <div class="curva"></div>
+          <ul class="claves"><li><i class="real"></i>Lo que pasó</li><li class="clave-modelo"><i class="elegido"></i>Este pronóstico</li><li class="clave-banda"><i class="banda"></i>8 de cada 10 escenarios</li><li class="clave-otros"><i class="otro"></i>Otros meses</li></ul>
+          <div class="elegir">
+            <label for="mes-pronostico">Mueve la barra y mira qué decían antes</label>
+            <input id="mes-pronostico" type="range" min="0" value="0" />
+          </div>
+        </div>
+        <p><strong>Que la curva baje no significa que la lluvia pare.</strong> El pronóstico oficial para el Perú es el del Enfen, que usa más información que esta comparación. Está justo abajo.</p>
+        <details><summary>Cuánto se equivocaron antes y de dónde sale</summary><dl class="aciertos"></dl>
+          <p class="fuente">Son grados sobre lo normal en el mar entre 0° y 10° sur, frente a Ecuador y el norte del Perú: no es el pronóstico de tu playa ni de la lluvia. Fuente: <a href="https://www.cpc.ncep.noaa.gov/products/NMME/">NMME, de la NOAA</a>. <span class="detalle"></span> La comparación con lo que pasó es de Mar Caliente y usa el índice mensual oficial de la NOAA.</p>
+        </details>
+      </section>
+      <div class="oficial" hidden><h3>Perspectiva oficial del Enfen</h3><p class="resumen"></p><p class="lluvia"></p><p class="fuente"></p></div>
+      </div>
+      <h2 class="respaldo">Los datos detrás de la historia</h2>
+      <details class="capitulo" id="cap-lluvia"><summary>El mapa de lluvia, hora por hora</summary>
+      <p id="lluvia-estado" role="status">Cargando el mapa de lluvia…</p>
+      <section id="lluvia" aria-labelledby="l-titulo" hidden>
+        <div class="lluvia-texto">
+          <h2 id="l-titulo">Así se movió la lluvia</h2>
+          <p>Tres días de lluvia sobre el Perú, hora por hora, vistos por satélites.</p>
+          <p class="hora"></p>
+          <input type="range" min="0" value="0" aria-label="Hora del mapa de lluvia" />
+          <button class="reproducir">Ver cómo se mueve</button>
+          <div class="escala"><div class="tinta"></div><div class="marcas"><span style="left:0">Débil</span><span style="left:50%">Fuerte</span><span style="left:100%">Extrema</span></div></div>
+          <p class="fuente"><span class="retraso"></span></p>
+          <h3>Sirve para ver por dónde pasó, no cuánto cayó</h3>
+          <p>Lo comparamos con aeropuertos de la costa norte: entre noviembre y diciembre de 2026, el satélite vio 38 de los 55 días en que reportaron lluvia. No ve la garúa de Lima. Y en 2023 marcó en la costa casi tres veces más agua que las estaciones en tierra.</p>
+          <p class="fuente"><strong>Para decidir qué hacer, consulta los <a href="https://www.gob.pe/9323-consultar-los-avisos-meteorologicos-mas-recientes-en-peru">avisos del Senamhi</a>.</strong></p>
+          <p class="fuente">Cada celda mide unos 10 km. Fuente: NASA GPM IMERG (Late Run v07), procesado por <a href="https://dynamical.org/catalog/nasa-imerg-analysis-late/">dynamical.org</a>, CC BY 4.0.</p>
+        </div>
+        <canvas role="img" aria-label="Mapa del Perú con la lluvia estimada por satélite en la hora elegida"></canvas>
+      </section>
+      </details>
+      <details class="capitulo" id="cap-antes"><summary>Qué pasó en 1982, 1997 y 2016</summary>
+      <p id="tendencia-error" role="status" hidden>No se pudo cargar la comparación con otros años. Vuelve a cargar la página en un momento.</p>
+      <section id="tendencia" aria-labelledby="t-titulo" hidden>
+        <h2 id="t-titulo">¿Qué pasó otras veces?</h2>
+        <p class="aviso-demo" hidden>Las líneas y cifras de temperatura son inventadas, solo para probar el diseño.</p>
+        <p class="precedente"></p>
+        <p class="de-donde"></p>
+        <p class="intro">Nadie puede saber hoy la temperatura exacta de cada día de 2027. Aquí comparas lo que se va midiendo con lo que pasó en la misma fecha de otros años y con lo que espera el Enfen.</p>
+        <div class="dia">
+          <button class="antes" aria-label="Día anterior">‹</button>
+          <p class="fecha" aria-live="polite"></p>
+          <button class="despues" aria-label="Día siguiente">›</button>
+        </div>
+        <dl class="lectura"></dl>
+        <div class="grafico"></div>
+        <input type="range" min="0" value="0" aria-label="Día de la comparación" />
+        <p class="nota"><strong>Análisis de Mar Caliente.</strong> Las líneas salen de los mismos datos y del mismo «normal», pero comparar no es pronosticar: que un año haya seguido un camino no significa que 2027 lo repita. Parte de la diferencia con 1982 o 1997 puede deberse a que el océano también se ha calentado a largo plazo.</p>
+        <details><summary>Ver promedios por mes</summary><div class="tabla"></div></details>
+      </section>
+      </details>
+      <section id="entender" aria-labelledby="e-titulo">
+        <h2 id="e-titulo">Para entender El Niño</h2>
+        <div class="respuestas">
+          <div><h3>¿Qué es El Niño?</h3><p>Es un calentamiento del océano Pacífico tropical que dura varios meses y altera el clima. No ocurre todos los años ni con la misma fuerza.</p></div>
+          <div><h3>¿Costero o global?</h3><p>El global se mide en el Pacífico central. El costero se mide frente a Ecuador y el norte del Perú, y es el que vigila el Enfen. Pueden ocurrir juntos o por separado.</p></div>
+          <div><h3>¿Qué es una anomalía?</h3><p>Es la diferencia entre la temperatura de un día y la que suele haber en esa fecha. Si lo normal es 20&nbsp;°C y hoy hay 26&nbsp;°C, la anomalía es +6&nbsp;°C.</p></div>
+          <div><h3>¿Mar caliente significa inundación?</h3><p>No por sí solo. Un mar más caliente puede favorecer lluvias, pero que llueva en tu zona depende también del viento y la atmósfera. Para avisos, consulta al <a href="https://www.senamhi.gob.pe/">Senamhi</a>; en una emergencia, al <a href="https://www.gob.pe/indeci">Indeci</a>.</p></div>
+        </div>
+        <details>
+          <summary>Cómo se calcula y qué límites tiene</summary>
+          <ul>
+            <li>No es un termómetro en el agua. La NOAA combina satélites, barcos y boyas en celdas de unos 28 km y completa con un método estadístico donde ese día faltan mediciones.</li>
+            <li>Cerca de la costa la estimación tiene más error que mar adentro. Una cifra con un decimal no significa que sea exacta al decimal.</li>
+            <li>Cada puerto es el promedio del mar a 50 km o menos. Una medición en el muelle puede ser distinta.</li>
+            <li>El dato suele llegar uno o dos días después y es preliminar. Unas dos semanas más tarde lo reemplaza el definitivo.</li>
+            <li>«Normal» es nuestro cálculo con 30 años de datos y una ventana de 11 días. Con el periodo 1971-2000 que usa el archivo original de la NOAA, la diferencia puede cambiar más de 1&nbsp;°C.</li>
+            <li>La NOAA mejoró los insumos de este producto desde 2016. Las comparaciones con 1982 y 1997 usan el mismo producto, pero no exactamente los mismos insumos: valen para diferencias grandes, no para décimas.</li>
+            <li>Los días sin dato quedan vacíos. Nunca los estimamos.</li>
+          </ul>
+          <p>El código, los datos y la <a href="https://github.com/Em3rc0d/mar-caliente/blob/main/docs/integridad-datos.md">auditoría de las cifras</a> están en GitHub.</p>
+        </details>
+      </section>
+    </main>
+    <dialog id="tarjeta" aria-label="Tarjeta para compartir">
+      <img alt="" />
+      <div class="acciones">
+        <button id="enviar" hidden>Compartir</button>
+        <a id="descargar" class="boton">Descargar imagen</a>
+        <button id="copiar">Copiar enlace</button>
+        <button id="cerrar">Cerrar</button>
+      </div>
+      <p id="tarjeta-nota" role="status"></p>
+    </dialog>
+  </body>
+</html>
